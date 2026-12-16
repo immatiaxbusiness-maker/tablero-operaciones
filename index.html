@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de operaciones</title>
+<script src="/api/config"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",system-ui,sans-serif;
+  --bg:#000;--card:#1c1c1e;--fill:#2c2c2e;--fill2:#3a3a3c;--sep:#48484a;
+  --label:#f5f5f7;--label2:#aeaeb2;--label3:#8e8e93;
+  --blue:#0a84ff;--green:#30d158;--indigo:#5e5ce6;--orange:#ff9f0a;--pink:#ff375f;--purple:#bf5af2;--red:#ff453a;--teal:#40c8e0;--yellow:#ffd60a;
+  --acc:var(--blue);--acc-soft:color-mix(in srgb,var(--acc) 16%,transparent);
+  --rail:rgba(28,28,30,.72);color-scheme:dark;
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:var(--sf);background:var(--bg);color:var(--label);font-size:14px;letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+a{color:var(--acc);text-decoration:none}
+h1,h2,h3,h4{margin:0;letter-spacing:-.022em}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 10px 14px;background:#111113;border-right:1px solid var(--fill2);overflow-y:auto}
+.marca{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.marca i{width:30px;height:30px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:14px}
+.marca b{font-size:15px;font-weight:650;display:block}.marca span{font-size:12px;color:var(--label3)}
+.grupo{font-size:11.5px;font-weight:600;color:var(--label3);padding:14px 12px 5px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--label);font-size:13.5px;font-weight:500;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.nav:hover{background:var(--fill)}.nav.on{background:var(--acc);color:#fff}
+.nav .e{width:18px;text-align:center}
+.rail .pie{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--fill2);font-size:12px;color:var(--label3);display:grid;gap:8px}
+main{padding:30px 40px 90px;min-width:0}
+.cabeza{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.cabeza h1{font-size:30px;font-weight:700;letter-spacing:-.03em}
+.cabeza p{margin:4px 0 0;color:var(--label2);font-size:14.5px;max-width:72ch}
+.btn{border:0;border-radius:980px;padding:7px 15px;font-size:13.5px;font-weight:500;cursor:pointer;background:var(--fill);color:var(--label);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--fill2)}.btn.pri{background:var(--acc);color:#fff}.btn.peligro{color:var(--red)}.btn.chico{padding:4px 11px;font-size:12.5px}
+.card{background:var(--card);border-radius:18px}.pad{padding:18px 20px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.in{width:100%;border:1px solid var(--fill2);background:var(--card);border-radius:10px;padding:9px 11px;font-size:14px;outline:none}
+.in:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+textarea.in{resize:vertical;min-height:90px;line-height:1.45}
+.campo{display:grid;gap:5px;margin-bottom:12px}.campo>span{font-size:12px;font-weight:600;color:var(--label2)}
+.vacio{color:var(--label3);padding:14px 0}
+.tag{font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 8px;display:inline-block;white-space:nowrap;background:var(--fill);color:var(--label2)}
+.aviso{background:color-mix(in srgb,var(--yellow) 14%,transparent);color:var(--yellow);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:18px}
+/* estrategia */
+.tubo{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;margin:8px 0 26px}
+.est{position:relative;padding:0 10px}
+.est .bola{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--fill);margin:0 auto 12px;position:relative;z-index:1}
+.est::before{content:"";position:absolute;top:22px;left:0;right:0;height:3px;background:var(--fill2)}
+.est:first-child::before{left:50%}.est:last-child::before{right:50%}
+.est .c{background:var(--card);border-radius:16px;padding:14px 15px;min-height:150px}
+.est h3{font-size:15.5px;margin-bottom:4px}.est .q{font-size:12.5px;color:var(--label3);margin-bottom:8px}
+.est p{margin:0;font-size:13.5px;color:var(--label2);line-height:1.45}
+.est .m{margin-top:10px;font-size:12.5px;color:var(--green);font-weight:600}
+.tasas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tasa{background:var(--card);border-radius:16px;padding:16px}
+.tasa b{font-size:26px;letter-spacing:-.03em;display:block}.tasa span{color:var(--label2);font-size:13px}
+.tasa small{display:block;margin-top:6px;color:var(--label3);font-size:12.5px;line-height:1.4}
+/* roadmap */
+.piso{margin-bottom:26px}.piso h2{font-size:18px;margin-bottom:4px}.piso>p{margin:0 0 12px;color:var(--label2);font-size:13.5px}
+.pasos{display:flex;gap:0;overflow-x:auto;padding:4px 0 10px}
+.paso{flex:0 0 218px;position:relative;padding-right:14px}
+.paso::after{content:"";position:absolute;top:26px;right:0;width:14px;height:3px;background:var(--fill2)}
+.paso:last-child::after{display:none}
+.paso .c{background:var(--card);border-radius:14px;padding:13px 14px;height:100%;cursor:pointer;border:1px solid transparent}
+.paso .c:hover{border-color:var(--fill2)}
+.paso .n{font-size:11.5px;font-weight:700;color:var(--acc)}
+.paso h4{font-size:14.5px;margin:3px 0 6px}.paso p{margin:0;font-size:12.8px;color:var(--label2);line-height:1.4}
+.quien{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.av{min-width:24px;height:24px;border-radius:12px;padding:0 8px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;background:var(--indigo)}
+/* tablero */
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;align-items:start}
+.col{background:var(--fill);border-radius:16px;padding:10px;min-height:180px}
+.col.sobre{background:var(--acc-soft)}
+.colhead{display:flex;align-items:center;gap:8px;padding:4px 6px 10px;font-size:13.5px;font-weight:650}
+.colhead .k{color:var(--label3);font-weight:500;margin-left:auto}
+.tarjeta{background:var(--card);border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:grab}
+.tarjeta .top{display:flex;gap:6px;margin-bottom:6px;font-size:12px;color:var(--label2);flex-wrap:wrap;align-items:center}
+.tarjeta .tit{font-size:13.5px;font-weight:600;line-height:1.35}
+.tarjeta.atrasada{box-shadow:inset 3px 0 0 var(--red)}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--fill2);background:var(--card);border-radius:980px;padding:5px 12px;font-size:12.5px;font-weight:500;cursor:pointer}
+.chip.on{background:var(--label);color:#000;border-color:var(--label)}
+/* clientes */
+.cli{cursor:pointer}.cli h3{font-size:16px}.cli .s{color:var(--label2);font-size:13px;margin:3px 0 10px}
+.barra{height:6px;background:var(--fill);border-radius:3px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.lnk{background:var(--fill);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--label);display:inline-flex;gap:6px;align-items:center}
+.sec{margin:22px 0 10px;font-size:13px;font-weight:650;color:var(--label3);text-transform:uppercase;letter-spacing:.04em}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lista .it{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border-radius:12px;margin-bottom:6px;cursor:pointer}
+/* procesos, skills y plantillas */
+.acord{background:var(--card);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.acord summary{list-style:none;cursor:pointer;padding:15px 18px;display:flex;gap:12px;align-items:center}
+.acord summary::-webkit-details-marker{display:none}
+.acord summary .e{font-size:20px}.acord summary b{font-size:15px;display:block}.acord summary span{color:var(--label2);font-size:13px}
+.acord .cuerpo{padding:0 18px 16px 50px;color:var(--label2);line-height:1.55}
+.acord ol{margin:6px 0;padding-left:20px}.acord li{margin:4px 0;color:var(--label)}
+.listo{margin-top:8px;font-size:13px;color:var(--green)}
+pre.prompt{white-space:pre-wrap;background:var(--fill);border-radius:12px;padding:12px 14px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--label);margin:8px 0}
+/* panel lateral */
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}.velo.on{display:block}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#141416;z-index:21;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:22px 24px 60px;border-left:1px solid var(--fill2)}
+.panel.on{transform:none}
+.panel h2{font-size:22px;margin-bottom:14px}
+.doc h1{font-size:24px;margin:0 0 10px}.doc h2{font-size:18px;margin:20px 0 6px}.doc h3{font-size:15px;margin:16px 0 4px}
+.doc p,.doc li{color:var(--label2);line-height:1.55}.doc ul,.doc ol{padding-left:20px}
+.doc blockquote{margin:10px 0;padding:8px 12px;border-left:3px solid var(--acc);background:var(--fill);border-radius:6px;color:var(--label2)}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .card{width:min(380px,100%);padding:28px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--fill2);padding:10px 16px;border-radius:12px;font-size:13px;z-index:30;display:none}
+.solo-movil{display:none}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:4px;padding:10px;border-right:0;border-bottom:1px solid var(--fill2)}
+  .rail .marca{width:100%;padding-bottom:8px}.rail .grupo,.rail .pie{display:none}
+  .nav{width:auto;padding:7px 10px;font-size:13px}
+  main{padding:20px 16px 80px}
+  .tubo{grid-template-columns:1fr;gap:12px}.est::before{display:none}
+  .tasas{grid-template-columns:1fr}
+  .kanban{grid-template-columns:repeat(4,80vw)}
+}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<div class="velo" id="velo" onclick="cerrarPanel()"></div>
+<div class="panel" id="panel"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   TABLERO DE OPERACIONES · plantilla
+   Con Supabase conectado (variables de Vercel) guarda en la nube y pide usuario y contraseña.
+   Sin Supabase, funciona en modo demo: guarda en este navegador.
+   ============================================================ */
+const CFG = window.TABLERO_CFG || {url:"", key:"", nombre:"Mi negocio", color:"#0a84ff"};
+const NOMBRE = CFG.nombre || "Mi negocio";
+document.documentElement.style.setProperty("--acc", CFG.color || "#0a84ff");
+document.title = NOMBRE + " · Tablero de operaciones";
+const sb = (CFG.url && CFG.key && window.supabase) ? window.supabase.createClient(CFG.url, CFG.key) : null;
+const LOCAL = "tablero_ops_v1";
+let ITEMS = [], CONF = {};
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + Math.random().toString(16).slice(2);
+const hoy = () => new Date().toISOString().slice(0, 10);
+function toast(t){ const e=$("#toast"); e.textContent=t; e.style.display="block"; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display="none",2200); }
+
+/* ---------- el roadmap de cada clienta: 3 pisos, solo orgánico ---------- */
+const PISOS = [
+  {id:"cim", n:"Cimientos", p:"Lo que tiene que estar claro antes de publicar: qué vende, a quién y cómo se ve.", pasos:[
+    {n:"Oferta", p:"Qué vende, a quién, qué resultado promete, en cuánto tiempo y a qué precio.", pl:"oferta", sk:"Oferta"},
+    {n:"Cliente ideal", p:"Quién es, qué le duele, qué quiere y qué cree. Con sus palabras.", pl:"cliente-ideal", sk:"Cliente ideal"},
+    {n:"Marca y comunicación", p:"Su idea central, sus pilares, su tono y su enemigo.", pl:"estrategia-de-marca", sk:"Marca"},
+    {n:"Perfil optimizado", p:"Bio con la promesa, foto, link, destacadas y 3 publicaciones fijadas.", pl:"perfil", sk:"Perfil"}]},
+  {id:"adq", n:"Adquisición orgánica", p:"Contenido todas las semanas para que la gente correcta llegue y levante la mano.", pasos:[
+    {n:"Ángulos y calendario", p:"De qué habla esta semana y qué pieza sale cada día.", pl:"contenido", sk:"Ángulos"},
+    {n:"Reels", p:"Alcance, problema, solución y casos. Cada uno con su palabra clave.", pl:"contenido", sk:"Guion de reel"},
+    {n:"Carruseles", p:"Enseñan y guardan: la gente los comparte y vuelve a ellos.", pl:"contenido", sk:"Carrusel"},
+    {n:"Historias diarias", p:"Conectan y venden: levantar la mano, prueba social, por qué ahora.", pl:"contenido", sk:"Historias"},
+    {n:"Recurso y palabra clave", p:"Comenta la palabra, recibe el recurso y se abre la conversación.", pl:"comunicacion", sk:"Recurso"}]},
+  {id:"ven", n:"Ventas", p:"De la conversación al pago.", pasos:[
+    {n:"Conversaciones", p:"Responder rápido, entender su situación y llevar a la llamada.", pl:"", sk:"DMs"},
+    {n:"Agenda y pre-call", p:"Confirmar, recordar y que llegue con ganas.", pl:"", sk:""},
+    {n:"Llamada y cierre", p:"Diagnosticar, presentar y cobrar en la llamada.", pl:"", sk:""},
+    {n:"Seguimiento", p:"El que no pagó: seguimiento corto y con valor, no persecución.", pl:"", sk:""}]},
+];
+const PASOS = PISOS.flatMap((pi, a) => pi.pasos.map((x, b) => ({...x, piso: pi.n, i: 0})));
+PASOS.forEach((x, i) => x.i = i);
+
+/* ---------- plantillas (archivos en /plantillas) ---------- */
+const PLANTILLAS = [
+  {f:"oferta", e:"💎", n:"Oferta", p:"Qué vendes, a quién y por qué te eligen. Se llena primero."},
+  {f:"cliente-ideal", e:"🎯", n:"Cliente ideal", p:"Quién es, qué le duele, qué quiere y con qué palabras lo dice."},
+  {f:"estrategia-de-marca", e:"🧭", n:"Estrategia de marca", p:"Idea central, posicionamiento, pilares, tono y estética."},
+  {f:"comunicacion", e:"🗣️", n:"Comunicación", p:"Ángulos, ganchos, enemigo, palabras clave y recursos."},
+  {f:"contenido", e:"🎬", n:"Sistema de contenido", p:"La semana tipo: cuántos reels, carruseles e historias, y cómo se produce."},
+  {f:"perfil", e:"📱", n:"Perfil optimizado", p:"Bio, foto, link, destacadas y fijados que convierten la visita."},
+];
+
+/* ---------- lo que viene cargado la primera vez ---------- */
+const SEMILLA = [
+  {tipo:"proceso", data:{orden:1, e:"🚀", n:"Arrancar con una clienta nueva", cuando:"El día que paga.", pasos:[
+    "Le das la bienvenida y la agregas a su grupo de WhatsApp.",
+    "Le creas su ficha en Clientas, con su paso del roadmap en \"Oferta\".",
+    "Le pasas el formulario de arranque y la guía para instalar su tablero (con su extensión de Claude).",
+    "Llamada de arranque: le muestras su roadmap y qué sale en las primeras 2 semanas.",
+    "Le cargas en el Tablero sus primeras tareas, cada una con fecha."], listo:"Tiene su tablero instalado, su ficha creada y sabe qué hace esta semana."}},
+  {tipo:"proceso", data:{orden:2, e:"💎", n:"Armar los cimientos (oferta, cliente ideal y marca)", cuando:"Semanas 1 y 2.", pasos:[
+    "Llena la plantilla de Oferta con la skill de Oferta. Tú la corriges.",
+    "Llena Cliente ideal con frases reales: DMs, llamadas y comentarios.",
+    "Llena Estrategia de marca y Comunicación.",
+    "Pasa lo principal a la pestaña Estrategia de su Content OS.",
+    "Mueves su ficha al paso \"Perfil optimizado\"."], listo:"Puede decir en una frase qué vende, a quién y por qué ella."}},
+  {tipo:"proceso", data:{orden:3, e:"📱", n:"Optimizar el perfil", cuando:"Antes de empezar a publicar en serio.", pasos:[
+    "Bio: a quién ayuda, a qué y la prueba. Sin frases bonitas.",
+    "Foto de cara, clara y con buena luz.",
+    "Link a una sola cosa: el recurso o la agenda.",
+    "Destacadas: quién soy, casos, cómo trabajar conmigo.",
+    "Fijados: su historia, un caso y cómo entrar a su programa."], listo:"Alguien que entra por primera vez entiende en 5 segundos qué hace y qué hacer."}},
+  {tipo:"proceso", data:{orden:4, e:"🎬", n:"La semana de contenido", cuando:"Todas las semanas. Se planea el fin de semana.", pasos:[
+    "Elige 2-3 ángulos de la semana (en Comunicación).",
+    "Carga el calendario en el Content OS: qué pieza sale cada día.",
+    "Guiona con las skills (reel, carrusel, historias).",
+    "Graba todo en un solo bloque.",
+    "Edita, programa y publica.",
+    "Al final de la semana mira qué funcionó y repite el ángulo ganador."], listo:"Cumplió el volumen de la semana que dice su Sistema de contenido."}},
+  {tipo:"proceso", data:{orden:5, e:"📲", n:"Historias del día", cuando:"Todos los días.", pasos:[
+    "Una que conecte (su día, lo que está haciendo).",
+    "Una de valor o de opinión.",
+    "Una que pida algo: encuesta, caja de preguntas o la palabra clave.",
+    "Una vez por semana, una de prueba social (caso o mensaje de clienta)."], listo:"Subió las del día y respondió a todo el que contestó."}},
+  {tipo:"proceso", data:{orden:6, e:"💬", n:"Conversaciones y agenda", cuando:"Todos los días, 2 veces.", pasos:[
+    "Responde todo lo que entró (comentarios con la palabra, DMs, respuestas a historias).",
+    "Pregunta por su situación y lo que quiere lograr, sin vender todavía.",
+    "Si encaja, invita a la llamada y agenda a 2 días como máximo.",
+    "Carga el lead en el CRM de ventas con su origen (qué pieza lo trajo).",
+    "A quien no responde: seguimiento a las 24 y a las 48 h."], listo:"Nadie quedó sin respuesta y cada agenda está en el CRM."}},
+  {tipo:"proceso", data:{orden:7, e:"📊", n:"Revisión de números (semanal)", cuando:"Cada lunes, 20 minutos.", pasos:[
+    "En el CRM: conversaciones, agendas, presentadas y ventas de la semana.",
+    "Mira las 3 tasas: agenda, presentación y cierre. La más baja es el cuello.",
+    "Una sola acción para el cuello esta semana, y la cargas en el Tablero.",
+    "Actualiza el paso del roadmap de cada clienta."], listo:"Sabes cuál es el cuello y qué vas a hacer esta semana."}},
+  {tipo:"skill", data:{orden:1, e:"💎", n:"Oferta", para:"Que Claude te ayude a llenar la plantilla de Oferta haciéndote preguntas.",
+    prompt:"Vas a ayudarme a armar mi oferta. Abajo te pego la plantilla de Oferta. Hazme las preguntas de a una, espera mi respuesta y no inventes nada: si algo no lo sé, márcalo como pendiente. Al final, devuélveme la plantilla llena, corta y con mis palabras.\n\n[pega aquí la plantilla de Oferta]"}},
+  {tipo:"skill", data:{orden:2, e:"🎯", n:"Cliente ideal", para:"Sacar a tu cliente ideal de lo que ya te dijeron tus clientas y leads.",
+    prompt:"Te voy a pegar conversaciones reales con mis clientas y leads (DMs, notas de llamadas, comentarios). Con eso, llena la plantilla de Cliente ideal usando SUS palabras, no las tuyas. Separa lo que dicen ellas de lo que tú deduces.\n\n[pega la plantilla y las conversaciones]"}},
+  {tipo:"skill", data:{orden:3, e:"🧭", n:"Marca", para:"Llenar la Estrategia de marca a partir de tu oferta y tu cliente ideal.",
+    prompt:"Con mi oferta y mi cliente ideal (abajo), ayúdame a llenar la plantilla de Estrategia de marca. Propón 3 opciones para la idea central y los pilares, y yo elijo. Nada genérico: todo tiene que poder decirlo solo yo.\n\n[pega oferta, cliente ideal y la plantilla]"}},
+  {tipo:"skill", data:{orden:4, e:"📱", n:"Perfil", para:"Reescribir tu bio y decidir destacadas y fijados.",
+    prompt:"Mira mi perfil de Instagram (te paso la captura o el texto) y mi oferta. Dame 3 bios de máximo 150 caracteres que digan a quién ayudo, a qué y una prueba. Después dime qué destacadas y qué 3 publicaciones fijar, y por qué.\n\n[pega tu bio actual, tu oferta y la captura]"}},
+  {tipo:"skill", data:{orden:5, e:"💡", n:"Ángulos", para:"Sacar los ángulos y ganchos de la semana.",
+    prompt:"Con mi plantilla de Comunicación (abajo), dame 10 ángulos para esta semana: 4 de problema, 3 de solución, 2 de casos y 1 de mi historia. Para cada uno, 3 ganchos de máximo 12 palabras, con las palabras que usa mi cliente ideal.\n\n[pega tu plantilla de Comunicación]"}},
+  {tipo:"skill", data:{orden:6, e:"🎬", n:"Guion de reel", para:"Pasar un ángulo a un guion que se graba de una.",
+    prompt:"Escríbeme el guion de un reel de 30-45 segundos sobre este ángulo: [ángulo]. Estructura: gancho (3 s) → el problema con un ejemplo real → lo que cambia → la palabra clave para comentar. Escrito como hablo yo, frases cortas, sin palabras de IA. Abajo te pego cómo hablo.\n\n[pega 2-3 textos tuyos o la transcripción de un video tuyo]"}},
+  {tipo:"skill", data:{orden:7, e:"🗂️", n:"Carrusel", para:"Armar un carrusel de 7-9 láminas.",
+    prompt:"Arma un carrusel de 8 láminas sobre: [tema]. Lámina 1: gancho. Láminas 2-7: una idea por lámina, máximo 25 palabras cada una. Lámina 8: la palabra clave para comentar o guardar. Con mis palabras y sin relleno.\n\n[pega tu plantilla de Comunicación]"}},
+  {tipo:"skill", data:{orden:8, e:"📲", n:"Historias", para:"La secuencia de historias del día.",
+    prompt:"Arma mi secuencia de historias de hoy, de 4 a 6. Lo que pasó hoy: [cuéntalo]. Incluye una que conecte, una de valor, una que pida algo (encuesta, caja o palabra clave) y, si toca, una de prueba social. Dime qué va en cada una: el texto, qué se ve y el sticker.\n\n[pega tu plantilla de Comunicación]"}},
+  {tipo:"skill", data:{orden:9, e:"🎁", n:"Recurso", para:"Crear el recurso que se entrega con la palabra clave.",
+    prompt:"Quiero un recurso gratis que le resuelva un problema chico a mi cliente ideal y lo deje con ganas de lo grande. Dame 5 ideas (guía, checklist, plantilla o video corto), elige la mejor y escríbemela entera, corta y práctica.\n\n[pega tu oferta y tu cliente ideal]"}},
+  {tipo:"skill", data:{orden:10, e:"💬", n:"DMs", para:"Responder un DM y llevarlo a la llamada sin sonar a venta.",
+    prompt:"Te pego una conversación de Instagram. Dime qué le respondo ahora, en mi tono, corto. La idea es entender su situación y lo que quiere, y solo si encaja invitarla a una llamada. Nunca mandes precio por chat.\n\n[pega la conversación]"}},
+  {tipo:"cliente", data:{nombre:"Clienta de ejemplo", vende:"Mentoría de 8 semanas para nutricionistas que quieren llenar agenda", ig:"", paso:3, notas:"Esta ficha es de ejemplo: bórrala cuando cargues a tu primera clienta.", semana:{reels:4, carruseles:2, historias:"diarias"}, links:[{n:"Content OS", url:"/os"},{n:"CRM de ventas", url:"/crm"}]}},
+];
+
+/* ---------- datos: nube (Supabase) o navegador ---------- */
+async function cargar(){
+  if(sb){
+    const [a, b] = await Promise.all([sb.from("tablero_items").select("*").order("created_at"), sb.from("tablero_config").select("*").eq("id",1).maybeSingle()]);
+    if(a.error){ toast("No se pudo leer la base: revisa que corriste el SQL"); console.error(a.error); ITEMS=[]; }
+    else ITEMS = a.data.map(r => ({id:r.id, tipo:r.tipo, data:r.data}));
+    CONF = (b.data && b.data.data) || {};
+  } else {
+    try{ const j = JSON.parse(localStorage.getItem(LOCAL)); if(j){ ITEMS=j.items||[]; CONF=j.conf||{}; } }catch(e){}
+  }
+  if(!CONF.sembrado){
+    for(const s of SEMILLA){ const it = {id:uid(), tipo:s.tipo, data:JSON.parse(JSON.stringify(s.data))}; ITEMS.push(it); if(sb) await sb.from("tablero_items").insert(it); }
+    const c = ITEMS.find(i => i.tipo==="cliente");
+    if(c){ for(const t of [{titulo:"Llenar la plantilla de Oferta", estado:"hecho"},{titulo:"Reescribir la bio", estado:"progreso", fecha:hoy()},{titulo:"Elegir las 3 publicaciones fijadas", estado:"pendiente", fecha:hoy()}]){
+      const it={id:uid(), tipo:"tarea", data:{...t, cliente:c.id}}; ITEMS.push(it); if(sb) await sb.from("tablero_items").insert(it); } }
+    CONF.sembrado = true; await guardarConf();
+  }
+  guardarLocal();
+}
+function guardarLocal(){ if(!sb) localStorage.setItem(LOCAL, JSON.stringify({items:ITEMS, conf:CONF})); }
+async function guardarConf(){ if(sb) await sb.from("tablero_config").upsert({id:1, data:CONF}); guardarLocal(); }
+async function crear(tipo, data){ const it={id:uid(), tipo, data}; ITEMS.push(it); if(sb){ const r=await sb.from("tablero_items").insert(it); if(r.error){toast("No se guardó: "+r.error.message);} } guardarLocal(); return it; }
+async function editar(id, data){ const it=ITEMS.find(i=>i.id===id); if(!it) return; it.data=data; if(sb){ const r=await sb.from("tablero_items").update({data}).eq("id",id); if(r.error) toast("No se guardó: "+r.error.message); } guardarLocal(); }
+async function borrar(id){ ITEMS=ITEMS.filter(i=>i.id!==id); if(sb) await sb.from("tablero_items").delete().eq("id",id); guardarLocal(); }
+const de = (t) => ITEMS.filter(i => i.tipo===t);
+
+/* ---------- navegación ---------- */
+const VISTAS = [
+  ["estrategia","🧭","Estrategia"],["roadmap","🗺️","Roadmap"],["tablero","✅","Tablero"],["clientes","👥","Clientas"],
+  ["procesos","📘","Procesos"],["skills","✨","Skills"],["plantillas","📄","Plantillas"]];
+let vista = (location.hash.slice(1) || "estrategia");
+let filtroCli = "todas";
+function ir(v){ vista=v; history.replaceState(null,"","#"+v); pintar(); window.scrollTo(0,0); }
+
+function pintar(){
+  const nav = VISTAS.map(([k,e,n]) => `<button class="nav ${vista===k?"on":""}" onclick="ir('${k}')"><span class="e">${e}</span>${n}</button>`);
+  nav.splice(5,0,'<div class="grupo">Aprender</div>');
+  $("#raiz").innerHTML = `<div class="app">
+    <aside class="rail">
+      <div class="marca"><i>${esc((NOMBRE.trim()[0]||"M").toUpperCase())}</i><div><b>${esc(NOMBRE)}</b><span>Tablero de operaciones</span></div></div>
+      ${nav.join("")}
+      <div class="grupo">Apps</div>
+      <a class="nav" href="/os"><span class="e">🎬</span>Content OS</a>
+      <a class="nav" href="/crm"><span class="e">💰</span>CRM de ventas</a>
+      <a class="nav" href="/guia"><span class="e">📖</span>Guía</a>
+      <div class="pie">${sb ? `<button class="btn chico" onclick="salir()">Cerrar sesión</button>` : `<span>Modo demo: se guarda en este navegador.</span>`}</div>
+    </aside>
+    <main id="main"></main></div>`;
+  ({estrategia:vEstrategia, roadmap:vRoadmap, tablero:vTablero, clientes:vClientes, procesos:vProcesos, skills:vSkills, plantillas:vPlantillas}[vista] || vEstrategia)($("#main"));
+}
+function cabeza(t, p, extra=""){ return `<div class="cabeza"><div><h1>${t}</h1><p>${p}</p></div><div class="fila">${extra}</div></div>`; }
+function demo(){ return sb ? "" : `<div class="aviso">Modo demo: lo que cambies se guarda solo en este navegador. Con tu Supabase conectado se guarda en la nube y entras con tu usuario (ver la Guía).</div>`; }
+
+/* ---------- 1 · Estrategia ---------- */
+function vEstrategia(el){
+  const e = CONF.estrategia || {};
+  el.innerHTML = demo() + cabeza("Estrategia", "Cómo funciona el negocio, en simple: el contenido trae a la gente correcta, las conversaciones la llevan a la llamada y la llamada cobra.",
+    `<button class="btn" onclick="editarEstrategia()">Editar mi meta</button>`) + `
+  <div class="card pad" style="margin-bottom:22px">
+    <div class="fila" style="justify-content:space-between"><div><div style="color:var(--label3);font-size:12.5px;font-weight:600">LA META DE AHORA</div>
+    <div style="font-size:22px;font-weight:700;margin-top:4px">${esc(e.meta || "Define tu meta: cuánto quieres facturar y para cuándo")}</div>
+    <div style="color:var(--label2);margin-top:4px">${esc(e.como || "Y con cuántas ventas llegas: meta ÷ precio = ventas que necesitas.")}</div></div></div>
+  </div>
+  <div class="tubo">
+    ${[["📱","Atención","Desconocido → te ve","Reels y carruseles de alcance y de problema. Un perfil que convierte la visita.","Vistas y seguidores nuevos"],
+       ["💬","Conversación","Te ve → levanta la mano","Cada pieza termina en una palabra clave. Comenta, recibe el recurso y se abre el chat.","Conversaciones por semana"],
+       ["📅","Agenda","Conversa → agenda","Entiendes su situación y, si encaja, la invitas a una llamada a 2 días como máximo.","% de agenda"],
+       ["💰","Venta","Llamada → paga","Diagnóstico, presentación corta y cobro en la llamada. El que no paga, a seguimiento.","% de cierre"]]
+      .map(x=>`<div class="est"><div class="bola">${x[0]}</div><div class="c"><h3>${x[1]}</h3><div class="q">${x[2]}</div><p>${x[3]}</p><div class="m">Se mide: ${x[4]}</div></div></div>`).join("")}
+  </div>
+  <h2 style="font-size:18px;margin-bottom:10px">Las 3 tasas que mandan</h2>
+  <div class="tasas">
+    <div class="tasa"><span>Agenda</span><b>agendas ÷ conversaciones</b><small>Si está baja: el contenido trae gente que no es o las conversaciones no llevan a la llamada.</small></div>
+    <div class="tasa"><span>Presentación</span><b>presentadas ÷ agendas</b><small>Si está baja: falta confirmar y recordar, o agendas a gente sin ganas.</small></div>
+    <div class="tasa"><span>Cierre</span><b>ventas ÷ presentadas</b><small>Si está baja: la oferta, el guion de la llamada o quién la hace.</small></div>
+  </div>
+  <p style="color:var(--label2);margin-top:16px">La tasa más baja es tu cuello: esa semana todo va ahí. Los números salen del <a href="/crm">CRM de ventas</a>.</p>
+  <h2 style="font-size:18px;margin:26px 0 10px">Qué contenido sale cada semana</h2>
+  <div class="grid g3">
+    ${[["Reels","El motor de alcance. 40% alcance, 30% problema, 10% solución, 20% casos y mentalidad."],["Carruseles","Enseñan y se guardan. Los que más se comparten se vuelven reel."],["Historias","Todos los días: conectan, dan valor y piden algo. Ahí se vende."],["Perfil","Lo que ve quien llega: bio, destacadas y 3 fijados que explican todo."]]
+      .map(x=>`<div class="card pad"><b>${x[0]}</b><p style="color:var(--label2);margin:6px 0 0;line-height:1.45">${x[1]}</p></div>`).join("")}
+  </div>`;
+}
+function editarEstrategia(){
+  const e = CONF.estrategia || {};
+  abrirPanel(`<h2>Mi meta</h2>
+    <div class="campo"><span>La meta (cuánto y para cuándo)</span><input class="in" id="m1" value="${esc(e.meta||"")}" placeholder="Ej.: 5.000 € al mes en marzo"></div>
+    <div class="campo"><span>Cómo se llega</span><textarea class="in" id="m2" placeholder="Ej.: 5 ventas de 1.000 € → 20 llamadas presentadas → 30 agendas → 300 conversaciones">${esc(e.como||"")}</textarea></div>
+    <button class="btn pri" onclick="(async()=>{CONF.estrategia={meta:$('#m1').value,como:$('#m2').value};await guardarConf();cerrarPanel();pintar();})()">Guardar</button>`);
+}
+
+/* ---------- 2 · Roadmap ---------- */
+function vRoadmap(el){
+  const cl = de("cliente");
+  el.innerHTML = demo() + cabeza("Roadmap", "El camino de cada clienta, en orden: primero los cimientos, después el contenido y por último las ventas. En cada paso ves quién está ahí.") +
+  PISOS.map(pi => `<div class="piso"><h2>${pi.n}</h2><p>${pi.p}</p><div class="pasos">${pi.pasos.map(x => {
+    const q = PASOS.find(y => y.n===x.n && y.piso===pi.n);
+    const aca = cl.filter(c => Number(c.data.paso)===q.i);
+    return `<div class="paso"><div class="c" onclick="verPaso(${q.i})"><div class="n">PASO ${q.i+1}</div><h4>${x.n}</h4><p>${x.p}</p>
+      <div class="quien">${aca.map(c=>`<span class="av" title="${esc(c.data.nombre)}">${esc(c.data.nombre.split(" ")[0])}</span>`).join("")}</div></div></div>`; }).join("")}</div></div>`).join("");
+}
+function verPaso(i){
+  const x = PASOS[i], pl = PLANTILLAS.find(p=>p.f===x.pl), sk = de("skill").find(s=>s.data.n===x.sk);
+  const cl = de("cliente").filter(c => Number(c.data.paso)===i);
+  abrirPanel(`<div class="n" style="color:var(--acc);font-weight:700;font-size:12px">${x.piso.toUpperCase()} · PASO ${i+1}</div><h2>${x.n}</h2>
+    <p style="color:var(--label2);line-height:1.5">${x.p}</p>
+    <div class="sec">Para hacerlo</div><div class="links">
+      ${pl?`<a class="lnk" href="#" onclick="verPlantilla('${pl.f}');return false">${pl.e} Plantilla: ${pl.n}</a>`:""}
+      ${sk?`<a class="lnk" href="#" onclick="ir('skills');cerrarPanel();return false">✨ Skill: ${esc(sk.data.n)}</a>`:""}
+      ${!pl&&!sk?`<span class="vacio">Se hace con el proceso correspondiente (pestaña Procesos).</span>`:""}</div>
+    <div class="sec">Quién está acá</div>
+    ${cl.length?`<div class="lista">${cl.map(c=>`<div class="it" onclick="verCliente('${c.id}')"><span class="av">${esc(c.data.nombre[0])}</span>${esc(c.data.nombre)}</div>`).join("")}</div>`:`<div class="vacio">Nadie en este paso.</div>`}`);
+}
+
+/* ---------- 3 · Tablero ---------- */
+const ESTADOS = [["pendiente","Pendiente","var(--label3)"],["progreso","En progreso","var(--blue)"],["revision","En revisión","var(--orange)"],["hecho","Hecho","var(--green)"]];
+function vTablero(el){
+  const cl = de("cliente"), cn = Object.fromEntries(cl.map(c=>[c.id,c.data.nombre]));
+  const ts = de("tarea").filter(t => filtroCli==="todas" || (filtroCli==="mio" ? !t.data.cliente : t.data.cliente===filtroCli));
+  el.innerHTML = demo() + cabeza("Tablero", "Lo que hay que hacer, de quién es y en qué va. Arrastra la tarjeta para cambiarla de estado.",
+    `<button class="btn pri" onclick="editarTarea()">+ Tarea</button>`) + `
+  <div class="filtros"><span class="chip ${filtroCli==="todas"?"on":""}" onclick="filtroCli='todas';pintar()">Todas</span>
+    <span class="chip ${filtroCli==="mio"?"on":""}" onclick="filtroCli='mio';pintar()">Mi negocio</span>
+    ${cl.map(c=>`<span class="chip ${filtroCli===c.id?"on":""}" onclick="filtroCli='${c.id}';pintar()">${esc(c.data.nombre)}</span>`).join("")}</div>
+  <div class="kanban">${ESTADOS.map(([k,n,col]) => {
+    const lista = ts.filter(t => (t.data.estado||"pendiente")===k);
+    return `<div class="col" data-e="${k}" ondragover="event.preventDefault();this.classList.add('sobre')" ondragleave="this.classList.remove('sobre')" ondrop="soltar(event,'${k}')">
+      <div class="colhead"><span class="punto" style="width:9px;height:9px;border-radius:50%;background:${col}"></span>${n}<span class="k">${lista.length}</span></div>
+      ${lista.map(t => { const atr = t.data.fecha && t.data.fecha < hoy() && k!=="hecho";
+        return `<div class="tarjeta ${atr?"atrasada":""}" draggable="true" ondragstart="event.dataTransfer.setData('id','${t.id}')" onclick="editarTarea('${t.id}')">
+        <div class="top"><span class="tag">${esc(t.data.cliente ? (cn[t.data.cliente]||"—") : "Mi negocio")}</span>${t.data.fecha?`<span style="${atr?"color:var(--red)":""}">${t.data.fecha.slice(5).split("-").reverse().join("/")}${atr?" · atrasada":""}</span>`:""}</div>
+        <div class="tit">${esc(t.data.titulo)}</div></div>`; }).join("") || `<div class="vacio" style="padding:6px">—</div>`}
+    </div>`; }).join("")}</div>`;
+}
+async function soltar(ev, estado){ ev.preventDefault(); const id = ev.dataTransfer.getData("id"); const t = ITEMS.find(i=>i.id===id); if(!t) return; await editar(id, {...t.data, estado}); pintar(); }
+function editarTarea(id, cliente){
+  const t = id ? ITEMS.find(i=>i.id===id).data : {titulo:"", estado:"pendiente", cliente: cliente||"", fecha:"", notas:""};
+  abrirPanel(`<h2>${id?"Tarea":"Tarea nueva"}</h2>
+    <div class="campo"><span>Qué hay que hacer</span><input class="in" id="t1" value="${esc(t.titulo)}" placeholder="Ej.: Guionar los 4 reels de la semana"></div>
+    <div class="campo"><span>De quién</span><select class="in" id="t2"><option value="">Mi negocio</option>${de("cliente").map(c=>`<option value="${c.id}" ${t.cliente===c.id?"selected":""}>${esc(c.data.nombre)}</option>`).join("")}</select></div>
+    <div class="fila"><div class="campo" style="flex:1"><span>Para cuándo</span><input class="in" type="date" id="t3" value="${esc(t.fecha||"")}"></div>
+    <div class="campo" style="flex:1"><span>Estado</span><select class="in" id="t4">${ESTADOS.map(([k,n])=>`<option value="${k}" ${t.estado===k?"selected":""}>${n}</option>`).join("")}</select></div></div>
+    <div class="campo"><span>Cómo se hace / notas / links</span><textarea class="in" id="t5">${esc(t.notas||"")}</textarea></div>
+    <div class="fila"><button class="btn pri" onclick="guardarTarea('${id||""}')">Guardar</button>${id?`<button class="btn peligro" onclick="(async()=>{await borrar('${id}');cerrarPanel();pintar();})()">Borrar</button>`:""}</div>`);
+}
+async function guardarTarea(id){
+  const d = {titulo:$("#t1").value.trim(), cliente:$("#t2").value, fecha:$("#t3").value, estado:$("#t4").value, notas:$("#t5").value};
+  if(!d.titulo) return toast("Escribe qué hay que hacer");
+  id ? await editar(id, d) : await crear("tarea", d); cerrarPanel(); pintar();
+}
+
+/* ---------- 4 · Clientas ---------- */
+function vClientes(el){
+  const cl = de("cliente");
+  el.innerHTML = demo() + cabeza("Clientas", "Todo de cada clienta en un lugar: en qué paso va, sus pendientes y sus links.",
+    `<button class="btn pri" onclick="editarCliente()">+ Clienta</button>`) +
+  (cl.length ? `<div class="grid g3">${cl.map(c => { const p = PASOS[Number(c.data.paso)||0]; const pend = de("tarea").filter(t=>t.data.cliente===c.id && t.data.estado!=="hecho").length;
+    return `<div class="card pad cli" onclick="verCliente('${c.id}')"><h3>${esc(c.data.nombre)}</h3><div class="s">${esc(c.data.vende||"")}</div>
+      <div class="fila" style="justify-content:space-between;font-size:12.5px;color:var(--label2);margin-bottom:6px"><span>Paso ${p.i+1} · ${p.n}</span><span>${pend} pendiente${pend===1?"":"s"}</span></div>
+      <div class="barra"><i style="width:${Math.round((p.i+1)/PASOS.length*100)}%"></i></div></div>`; }).join("")}</div>` : `<div class="vacio">Todavía no hay clientas. Crea la primera con "+ Clienta".</div>`);
+}
+function verCliente(id){
+  const c = ITEMS.find(i=>i.id===id); if(!c) return; const d = c.data, p = PASOS[Number(d.paso)||0];
+  const ts = de("tarea").filter(t=>t.data.cliente===id && t.data.estado!=="hecho");
+  const s = d.semana || {};
+  abrirPanel(`<div class="fila" style="justify-content:space-between"><h2 style="margin:0">${esc(d.nombre)}</h2><button class="btn chico" onclick="editarCliente('${id}')">Editar</button></div>
+    <p style="color:var(--label2);margin:6px 0 0">${esc(d.vende||"")}</p>
+    ${d.ig?`<p style="margin:6px 0 0"><a href="https://instagram.com/${esc(d.ig.replace("@",""))}" target="_blank">@${esc(d.ig.replace("@",""))}</a></p>`:""}
+    <div class="sec">Dónde va</div>
+    <div class="card pad" style="background:var(--fill)"><div style="font-size:12px;color:var(--acc);font-weight:700">${p.piso.toUpperCase()} · PASO ${p.i+1} DE ${PASOS.length}</div><b style="font-size:16px">${p.n}</b><p style="color:var(--label2);margin:4px 0 10px">${p.p}</p>
+      <div class="fila"><button class="btn chico" ${p.i===0?"disabled":""} onclick="moverPaso('${id}',-1)">← Atrás</button><button class="btn chico pri" ${p.i===PASOS.length-1?"disabled":""} onclick="moverPaso('${id}',1)">Siguiente paso →</button></div></div>
+    <div class="sec">Su semana de contenido</div>
+    <div class="fila" style="color:var(--label2)"><span class="tag">${esc(s.reels||"—")} reels</span><span class="tag">${esc(s.carruseles||"—")} carruseles</span><span class="tag">historias ${esc(s.historias||"—")}</span></div>
+    <div class="sec">Sus links</div>
+    <div class="links">${(d.links||[]).map(l=>`<a class="lnk" href="${esc(l.url)}" target="_blank">🔗 ${esc(l.n)}</a>`).join("") || `<span class="vacio">Sin links todavía.</span>`}</div>
+    <div class="sec">Pendientes</div>
+    <div class="lista">${ts.map(t=>`<div class="it" onclick="editarTarea('${t.id}')"><span class="tag">${ESTADOS.find(e=>e[0]===(t.data.estado||"pendiente"))[1]}</span>${esc(t.data.titulo)}${t.data.fecha?`<span style="margin-left:auto;color:var(--label3);font-size:12px">${t.data.fecha.slice(5).split("-").reverse().join("/")}</span>`:""}</div>`).join("") || `<div class="vacio">Nada pendiente.</div>`}</div>
+    <button class="btn" onclick="editarTarea(null,'${id}')">+ Tarea para ${esc(d.nombre.split(" ")[0])}</button>
+    ${d.notas?`<div class="sec">Notas</div><p style="color:var(--label2);white-space:pre-wrap;line-height:1.5">${esc(d.notas)}</p>`:""}`);
+}
+async function moverPaso(id, n){ const c = ITEMS.find(i=>i.id===id); const paso = Math.max(0, Math.min(PASOS.length-1, (Number(c.data.paso)||0)+n)); await editar(id, {...c.data, paso}); verCliente(id); }
+function editarCliente(id){
+  const d = id ? ITEMS.find(i=>i.id===id).data : {nombre:"", vende:"", ig:"", paso:0, notas:"", semana:{reels:4, carruseles:2, historias:"diarias"}, links:[]};
+  const s = d.semana || {};
+  abrirPanel(`<h2>${id?"Editar clienta":"Clienta nueva"}</h2>
+    <div class="campo"><span>Nombre</span><input class="in" id="c1" value="${esc(d.nombre)}"></div>
+    <div class="campo"><span>Qué vende y a quién (una línea)</span><input class="in" id="c2" value="${esc(d.vende)}"></div>
+    <div class="campo"><span>Instagram</span><input class="in" id="c3" value="${esc(d.ig)}" placeholder="@usuario"></div>
+    <div class="campo"><span>Paso del roadmap</span><select class="in" id="c4">${PASOS.map(p=>`<option value="${p.i}" ${Number(d.paso)===p.i?"selected":""}>${p.i+1} · ${p.piso} · ${p.n}</option>`).join("")}</select></div>
+    <div class="fila"><div class="campo" style="flex:1"><span>Reels por semana</span><input class="in" id="c5" value="${esc(s.reels||"")}"></div>
+    <div class="campo" style="flex:1"><span>Carruseles por semana</span><input class="in" id="c6" value="${esc(s.carruseles||"")}"></div>
+    <div class="campo" style="flex:1"><span>Historias</span><input class="in" id="c7" value="${esc(s.historias||"")}"></div></div>
+    <div class="campo"><span>Links (uno por línea: nombre | link)</span><textarea class="in" id="c8" placeholder="Su Content OS | https://...&#10;Su oferta | https://docs.google.com/...">${esc((d.links||[]).map(l=>l.n+" | "+l.url).join("\n"))}</textarea></div>
+    <div class="campo"><span>Notas</span><textarea class="in" id="c9">${esc(d.notas||"")}</textarea></div>
+    <div class="fila"><button class="btn pri" onclick="guardarCliente('${id||""}')">Guardar</button>${id?`<button class="btn peligro" onclick="(async()=>{if(confirm('¿Borrar a esta clienta?')){await borrar('${id}');cerrarPanel();pintar();}})()">Borrar</button>`:""}</div>`);
+}
+async function guardarCliente(id){
+  const links = $("#c8").value.split("\n").map(l=>l.split("|")).filter(x=>x.length>=2).map(x=>({n:x[0].trim(), url:x.slice(1).join("|").trim()}));
+  const d = {nombre:$("#c1").value.trim(), vende:$("#c2").value.trim(), ig:$("#c3").value.trim(), paso:Number($("#c4").value), semana:{reels:$("#c5").value, carruseles:$("#c6").value, historias:$("#c7").value}, links, notas:$("#c9").value};
+  if(!d.nombre) return toast("Falta el nombre");
+  if(id){ await editar(id, d); verCliente(id); } else { const it = await crear("cliente", d); verCliente(it.id); }
+  pintar(); if(id) verCliente(id);
+}
+
+/* ---------- 5 · Procesos ---------- */
+function vProcesos(el){
+  const ps = de("proceso").sort((a,b)=>(a.data.orden||0)-(b.data.orden||0));
+  el.innerHTML = demo() + cabeza("Procesos", "Cómo se hace cada cosa, paso a paso. Si alguien nuevo lo lee, lo puede hacer sin preguntarte.",
+    `<button class="btn pri" onclick="editarProceso()">+ Proceso</button>`) +
+  ps.map(p => `<details class="acord"><summary><span class="e">${p.data.e||"📘"}</span><div><b>${esc(p.data.n)}</b><span>${esc(p.data.cuando||"")}</span></div></summary>
+    <div class="cuerpo"><ol>${(p.data.pasos||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${p.data.listo?`<div class="listo">✓ Está bien hecho cuando: ${esc(p.data.listo)}</div>`:""}
+    <div style="margin-top:10px"><button class="btn chico" onclick="editarProceso('${p.id}')">Editar</button></div></div></details>`).join("");
+}
+function editarProceso(id){
+  const d = id ? ITEMS.find(i=>i.id===id).data : {e:"📘", n:"", cuando:"", pasos:[], listo:"", orden:de("proceso").length+1};
+  abrirPanel(`<h2>${id?"Editar proceso":"Proceso nuevo"}</h2>
+    <div class="fila"><div class="campo" style="width:70px"><span>Emoji</span><input class="in" id="p0" value="${esc(d.e)}"></div><div class="campo" style="flex:1"><span>Nombre</span><input class="in" id="p1" value="${esc(d.n)}"></div></div>
+    <div class="campo"><span>Cuándo se hace</span><input class="in" id="p2" value="${esc(d.cuando)}"></div>
+    <div class="campo"><span>Pasos (uno por línea)</span><textarea class="in" id="p3" style="min-height:160px">${esc((d.pasos||[]).join("\n"))}</textarea></div>
+    <div class="campo"><span>Está bien hecho cuando…</span><input class="in" id="p4" value="${esc(d.listo)}"></div>
+    <div class="fila"><button class="btn pri" onclick="guardarProceso('${id||""}')">Guardar</button>${id?`<button class="btn peligro" onclick="(async()=>{await borrar('${id}');cerrarPanel();pintar();})()">Borrar</button>`:""}</div>`);
+}
+async function guardarProceso(id){
+  const d = {...(id?ITEMS.find(i=>i.id===id).data:{orden:de("proceso").length+1}), e:$("#p0").value, n:$("#p1").value.trim(), cuando:$("#p2").value, pasos:$("#p3").value.split("\n").map(x=>x.trim()).filter(Boolean), listo:$("#p4").value};
+  if(!d.n) return toast("Falta el nombre");
+  id ? await editar(id, d) : await crear("proceso", d); cerrarPanel(); pintar();
+}
+
+/* ---------- 6 · Skills ---------- */
+function vSkills(el){
+  const ss = de("skill").sort((a,b)=>(a.data.orden||0)-(b.data.orden||0));
+  el.innerHTML = demo() + cabeza("Skills", "Los pedidos listos para tu Claude. Copias, pegas en Claude, agregas lo que te pide entre corchetes y listo.",
+    `<button class="btn pri" onclick="editarSkill()">+ Skill</button>`) +
+  ss.map(s => `<details class="acord"><summary><span class="e">${s.data.e||"✨"}</span><div><b>${esc(s.data.n)}</b><span>${esc(s.data.para||"")}</span></div></summary>
+    <div class="cuerpo"><pre class="prompt" id="pr-${s.id}">${esc(s.data.prompt||"")}</pre>
+    <div class="fila"><button class="btn chico pri" onclick="copiar('${s.id}')">Copiar</button>${s.data.link?`<a class="btn chico" href="${esc(s.data.link)}" target="_blank">Abrir</a>`:""}<button class="btn chico" onclick="editarSkill('${s.id}')">Editar</button></div></div></details>`).join("");
+}
+function copiar(id){ const s = ITEMS.find(i=>i.id===id); navigator.clipboard.writeText(s.data.prompt||"").then(()=>toast("Copiado: pégalo en Claude")); }
+function editarSkill(id){
+  const d = id ? ITEMS.find(i=>i.id===id).data : {e:"✨", n:"", para:"", prompt:"", link:"", orden:de("skill").length+1};
+  abrirPanel(`<h2>${id?"Editar skill":"Skill nueva"}</h2>
+    <div class="fila"><div class="campo" style="width:70px"><span>Emoji</span><input class="in" id="s0" value="${esc(d.e)}"></div><div class="campo" style="flex:1"><span>Nombre</span><input class="in" id="s1" value="${esc(d.n)}"></div></div>
+    <div class="campo"><span>Para qué sirve</span><input class="in" id="s2" value="${esc(d.para)}"></div>
+    <div class="campo"><span>El pedido para Claude</span><textarea class="in" id="s3" style="min-height:200px">${esc(d.prompt)}</textarea></div>
+    <div class="campo"><span>Link (opcional: un proyecto de Claude, un Doc…)</span><input class="in" id="s4" value="${esc(d.link||"")}"></div>
+    <div class="fila"><button class="btn pri" onclick="guardarSkill('${id||""}')">Guardar</button>${id?`<button class="btn peligro" onclick="(async()=>{await borrar('${id}');cerrarPanel();pintar();})()">Borrar</button>`:""}</div>`);
+}
+async function guardarSkill(id){
+  const d = {...(id?ITEMS.find(i=>i.id===id).data:{orden:de("skill").length+1}), e:$("#s0").value, n:$("#s1").value.trim(), para:$("#s2").value, prompt:$("#s3").value, link:$("#s4").value.trim()};
+  if(!d.n) return toast("Falta el nombre");
+  id ? await editar(id, d) : await crear("skill", d); cerrarPanel(); pintar();
+}
+
+/* ---------- 7 · Plantillas ---------- */
+function vPlantillas(el){
+  el.innerHTML = demo() + cabeza("Plantillas", "Los documentos base de cada clienta. Se llenan en orden, con su skill al lado. Descárgalas o ábrelas y cópialas a un Google Doc.") +
+  `<div class="grid g3">${PLANTILLAS.map(p => `<div class="card pad"><div style="font-size:26px">${p.e}</div><h3 style="font-size:16px;margin:8px 0 4px">${p.n}</h3>
+    <p style="color:var(--label2);margin:0 0 12px;line-height:1.45">${p.p}</p>
+    <div class="fila"><button class="btn chico pri" onclick="verPlantilla('${p.f}')">Abrir</button><a class="btn chico" href="/plantillas/${p.f}.md" download>Descargar</a></div></div>`).join("")}</div>`;
+}
+async function verPlantilla(f){
+  const r = await fetch("/plantillas/" + f + ".md"); const t = r.ok ? await r.text() : "No se encontró la plantilla.";
+  abrirPanel(`<div class="fila" style="justify-content:flex-end;margin-bottom:6px"><button class="btn chico" onclick="navigator.clipboard.writeText(window._md).then(()=>toast('Copiada'))">Copiar</button><a class="btn chico" href="/plantillas/${f}.md" download>Descargar</a></div><div class="doc">${md(t)}</div>`);
+  window._md = t;
+}
+function md(t){
+  const lin = (s) => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>");
+  let h = "", lista = null;
+  const cerrar = () => { if(lista){ h += `</${lista}>`; lista = null; } };
+  for(const l of t.split("\n")){
+    let m;
+    if((m = l.match(/^(#{1,3}) (.*)/))){ cerrar(); h += `<h${m[1].length}>${lin(m[2])}</h${m[1].length}>`; }
+    else if((m = l.match(/^\s*[-*] (.*)/))){ if(lista!=="ul"){ cerrar(); h+="<ul>"; lista="ul"; } h += `<li>${lin(m[1])}</li>`; }
+    else if((m = l.match(/^\s*\d+\. (.*)/))){ if(lista!=="ol"){ cerrar(); h+="<ol>"; lista="ol"; } h += `<li>${lin(m[1])}</li>`; }
+    else if((m = l.match(/^> (.*)/))){ cerrar(); h += `<blockquote>${lin(m[1])}</blockquote>`; }
+    else if(l.trim().startsWith("|")){
+      if(/^\|[\s\-|]+\|$/.test(l.trim())) continue;
+      const cs = l.trim().replace(/^\||\|$/g,"").split("|").map(x=>lin(x.trim()));
+      if(lista!=="table"){ cerrar(); h += `<table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:13px">`; lista="table"; h += `<tr>${cs.map(x=>`<th style="text-align:left;padding:6px;border-bottom:1px solid var(--fill2);color:var(--label)">${x}</th>`).join("")}</tr>`; }
+      else h += `<tr>${cs.map(x=>`<td style="padding:6px;border-bottom:1px solid var(--fill);color:var(--label2)">${x||"&nbsp;"}</td>`).join("")}</tr>`;
+    }
+    else if(l.trim()===""){ cerrar(); }
+    else { cerrar(); h += `<p>${lin(l)}</p>`; }
+  }
+  cerrar(); return h;
+}
+
+/* ---------- panel lateral ---------- */
+function abrirPanel(html){ $("#panel").innerHTML = `<div style="display:flex;justify-content:flex-end"><button class="btn chico" onclick="cerrarPanel()">Cerrar</button></div>` + html; $("#panel").classList.add("on"); $("#velo").classList.add("on"); $("#panel").scrollTop = 0; }
+function cerrarPanel(){ $("#panel").classList.remove("on"); $("#velo").classList.remove("on"); }
+document.addEventListener("keydown", e => { if(e.key==="Escape") cerrarPanel(); });
+
+/* ---------- entrar ---------- */
+function vLogin(){
+  $("#raiz").innerHTML = `<div class="login"><div class="card"><div class="marca" style="padding:0 0 18px"><i>${esc((NOMBRE.trim()[0]||"M").toUpperCase())}</i><div><b>${esc(NOMBRE)}</b><span>Tablero de operaciones</span></div></div>
+    <div class="campo"><span>Correo</span><input class="in" id="l1" type="email" autocomplete="username"></div>
+    <div class="campo"><span>Contraseña</span><input class="in" id="l2" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()"></div>
+    <button class="btn pri" style="width:100%;justify-content:center;padding:10px" onclick="entrar()">Entrar</button>
+    <p id="l3" style="color:var(--red);font-size:13px;min-height:18px"></p></div></div>`;
+}
+async function entrar(){
+  const r = await sb.auth.signInWithPassword({email:$("#l1").value.trim(), password:$("#l2").value});
+  if(r.error){ $("#l3").textContent = "No entró: revisa el correo y la contraseña."; return; }
+  await arrancar();
+}
+async function salir(){ await sb.auth.signOut(); vLogin(); }
+async function arrancar(){ await cargar(); pintar(); }
+(async () => {
+  if(sb){ const s = await sb.auth.getSession(); if(!s.data.session) return vLogin(); }
+  await arrancar();
+  if(sb) sb.channel("tablero").on("postgres_changes",{event:"*",schema:"public",table:"tablero_items"}, async()=>{ await cargar(); if(!$("#panel").classList.contains("on")) pintar(); }).subscribe();
+})();
+</script>
+</body>
+</html>

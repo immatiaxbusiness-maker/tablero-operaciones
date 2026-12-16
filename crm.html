@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CRM de ventas</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2224%22%20fill%3D%22%23007AFF%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2269%22%20font-size%3D%2256%22%20font-weight%3D%22800%22%20font-family%3D%22Arial%2Csans-serif%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3EY%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   PALETA (color de la marca)
+   ============================================================ */
+:root{
+  --rosa:#FED7AA;
+  --morado:#007AFF;
+  --verde:#C8E6C9;
+  --blanco:#FFFFFF;
+  --gris-claro:#F5F5F7;
+  --negro:#1D1D1F;
+  --texto-2:#6E6E73;
+  --borde:#E5E5EA;
+  --peligro:#FF6B6B;
+  --advertencia:#FFD180;
+  --info:#B5D8F5;
+  --rosa-soft:rgba(0,122,255,.10);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.04);
+  --shadow-md:0 4px 20px rgba(0,122,255,.18);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.10);
+  --ease:cubic-bezier(.4,0,.2,1);
+  --r:16px;
+  --r-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Trebuchet MS,sans-serif;
+  background:var(--gris-claro);
+  color:var(--negro);
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  min-height:100vh;
+}
+/* ---------- SIDEBAR ---------- */
+#sidebar{
+  width:230px;flex-shrink:0;
+  background:var(--blanco);
+  border-right:1px solid var(--borde);
+  display:flex;flex-direction:column;
+  padding:22px 14px;gap:6px;
+  position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 18px}
+.brand .logo{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--rosa),var(--morado));
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  box-shadow:var(--shadow-sm);
+}
+.brand .title{font-size:14px;font-weight:700;line-height:1.15}
+.brand .sub{font-size:11px;color:var(--texto-2);font-weight:500}
+.navitem{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:var(--r-sm);
+  font-size:14px;font-weight:550;color:var(--texto-2);
+  cursor:pointer;border:none;background:none;text-align:left;width:100%;
+  transition:all .2s var(--ease);
+}
+.navitem .ico{font-size:17px;width:22px;text-align:center}
+.navitem:hover{background:var(--gris-claro);color:var(--negro)}
+.navitem.active{
+  background:linear-gradient(135deg,var(--rosa),var(--rosa-soft));
+  color:var(--negro);font-weight:650;box-shadow:var(--shadow-sm);
+}
+.sidebar-foot{margin-top:auto;font-size:11px;color:var(--texto-2);padding:10px 8px;line-height:1.5}
+/* Mientras no llegan los datos todo sale en cero, y quien abre el CRM cree
+   que se rompió. Este aviso se apaga solo cuando termina la carga. */
+#cargando{font-size:12px;color:var(--texto-2);background:var(--gris-claro);border-radius:20px;padding:4px 12px;margin-right:10px}
+/* ---------- MAIN ---------- */
+#main{flex:1;min-width:0;overflow-x:hidden}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 32px;border-bottom:1px solid var(--borde);
+  background:rgba(255,255,255,.7);backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:20;
+}
+.topbar h1{font-size:20px;font-weight:700;display:flex;gap:10px;align-items:center}
+.topbar .who{font-size:13px;color:var(--texto-2);display:flex;gap:8px;align-items:center}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--morado),var(--rosa));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.view{padding:26px 32px;animation:viewIn .22s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view.hidden{display:none}
+/* ---------- PERIOD BAR ---------- */
+.periodbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+  background:var(--blanco);border:1px solid var(--borde);
+  border-radius:var(--r);padding:14px 18px;margin-bottom:22px;box-shadow:var(--shadow-sm);
+}
+.periodbar label{font-size:13px;font-weight:600;color:var(--texto-2)}
+select,input[type=date],input[type=number],input[type=text]{
+  font-family:inherit;font-size:13px;padding:8px 12px;border:1px solid var(--borde);
+  border-radius:10px;background:var(--blanco);color:var(--negro);outline:none;
+  transition:border .2s var(--ease),box-shadow .2s var(--ease);
+}
+select:focus,input:focus{border-color:var(--morado);box-shadow:0 0 0 3px rgba(217,184,232,.25)}
+.pill{font-size:12px;color:var(--texto-2);background:var(--gris-claro);padding:6px 12px;border-radius:999px}
+/* ---------- KPI CARDS ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi-grid.g5{grid-template-columns:repeat(5,1fr)}
+.kpi{
+  background:var(--blanco);border:1px solid var(--borde);border-radius:var(--r);
+  padding:18px;box-shadow:var(--shadow-sm);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease);
+  animation:cardIn .35s var(--ease) both;
+}
+.kpi:hover{transform:scale(1.02);box-shadow:var(--shadow-md)}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kpi .lbl{font-size:12px;color:var(--texto-2);font-weight:600;display:flex;gap:7px;align-items:center;margin-bottom:10px}
+.kpi .val{font-size:27px;font-weight:750;letter-spacing:-.5px}
+.kpi .sub{font-size:11px;color:var(--texto-2);margin-top:4px}
+.kpi.accent-rosa{background:linear-gradient(135deg,#fff, #fff7ed);border-color:#fed7aa}
+.kpi.accent-verde{background:linear-gradient(135deg,#fff,#f4fbf4);border-color:#cfe9d0}
+.kpi.accent-morado{background:linear-gradient(135deg,#fff,#fffaf5);border-color:#fde4cf}
+.kpi.accent-info{background:linear-gradient(135deg,#fff,#f3f9fe);border-color:#cfe5f7}
+.section-h{font-size:15px;font-weight:700;margin:26px 0 12px;display:flex;gap:8px;align-items:center}
+/* ---------- TABLES ---------- */
+.card{background:var(--blanco);border:1px solid var(--borde);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:18px}
+.card-h{padding:14px 18px;font-size:14px;font-weight:700;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 16px;text-align:left;border-bottom:1px solid var(--borde)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--texto-2);font-weight:700;background:var(--gris-claro)}
+tbody tr{transition:background .15s var(--ease)}
+tbody tr:hover{background:var(--rosa-soft)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+.tot-row td{font-weight:750;background:var(--gris-claro)}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:650;background:var(--gris-claro);color:var(--texto-2)}
+.inact{font-size:9px;background:#ececef;color:#9a9aa0;padding:1px 6px;border-radius:999px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.chip-valeria{background:#FED7AA;color:#9A3412}
+.chip-rebeca{background:#FFE0B2;color:#9a5b00}
+.chip-fabiana{background:#FFF3C4;color:#8a6d00}
+.chip-viviana{background:#B5D8F5;color:#2a5e85}
+.chip-lucero{background:#C8E6C9;color:#2e6b31}
+.chip-yasmin{background:#D9B8E8;color:#6a3a86}
+.chip-ok{background:var(--verde);color:#2e6b31}
+.chip-no{background:#ffe0e0;color:#b23b3b}
+/* bars */
+.bar-wrap{background:var(--gris-claro);border-radius:999px;height:8px;overflow:hidden;min-width:80px}
+.bar{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--morado),var(--rosa));transition:width .6s var(--ease)}
+/* leaderboard */
+.lb-table td:first-child{font-weight:600;position:sticky;left:0;background:var(--blanco)}
+.lb-table tbody tr:hover td:first-child{background:var(--rosa-soft)}
+.lb-table th:first-child{position:sticky;left:0;z-index:2}
+.lb-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+/* tabla de setters: muchas columnas -> scroll horizontal dentro de la tarjeta */
+#tblSetterInputs{min-width:880px}
+#tblSetterInputs th,#tblSetterInputs td{white-space:nowrap;padding-left:12px;padding-right:12px}
+/* tablas de leads (Closers / CRM Agendas): todas las columnas con scroll horizontal */
+#tblCloserLeads,#tblAgendas{min-width:2600px}
+#tblCloserLeads th,#tblCloserLeads td,#tblAgendas th,#tblAgendas td{white-space:nowrap}
+#tblCloserLeads td.ctx,#tblAgendas td.ctx{max-width:240px;overflow:hidden;text-overflow:ellipsis;cursor:help}
+#tblCloserLeads a,#tblAgendas a{color:#2a5e85;text-decoration:none;font-weight:600}
+#tblCloserLeads a:hover,#tblAgendas a:hover{text-decoration:underline}
+.good{color:#2e6b31;font-weight:650}
+.bad{color:#b23b3b;font-weight:650}
+.placeholder{padding:50px;text-align:center;color:var(--texto-2)}
+.placeholder .big{font-size:38px;margin-bottom:12px}
+.bars-chart{display:flex;align-items:flex-end;gap:10px;height:160px;padding:18px}
+.bars-chart .b{flex:1;background:linear-gradient(180deg,var(--morado),var(--rosa));border-radius:8px 8px 0 0;position:relative;transition:height .6s var(--ease);min-height:4px}
+.bars-chart .b span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--texto-2);font-weight:600}
+.bars-chart .b small{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10px;color:var(--texto-2)}
+.badge-phase{font-size:11px;font-weight:700;background:var(--advertencia);color:#7a4d00;padding:4px 10px;border-radius:999px}
+
+/* ---------- GRÁFICOS DEL DASHBOARD ---------- */
+.gr-chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+.gr-chip{font-family:inherit;border:1px solid var(--borde);background:var(--blanco);color:var(--texto-2);font-size:12px;font-weight:650;padding:6px 13px;border-radius:999px;cursor:pointer;transition:all .18s var(--ease)}
+.gr-chip:hover{border-color:var(--morado)}
+.gr-chip.on{background:var(--negro);color:#fff;border-color:var(--negro)}
+/* Los filtros del Pipeline. Filtran la tabla entera, y el número de cada chip
+   es cuántos quedarían con ese chip puesto y los otros filtros como están.
+   Si contara sobre el total, "Sin contactar" diría 40 mientras la pantalla
+   muestra 3, que es peor que no poner nada. */
+.filtros{display:flex;flex-direction:column;gap:7px;margin:-4px 0 16px}
+.fgrupo{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fgrupo .et{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--texto-2);margin-right:2px;min-width:62px}
+.gr-chip b{font-weight:800;margin-left:5px;opacity:.6}
+.gr-chip.limpia{background:var(--rosa);border-color:var(--rosa);color:#fff;font-weight:800}
+/* Los círculos del resumen de Closers. El número va grande y el dato chico
+   debajo: el filtro no sirve de nada si hay que contar filas a mano. */
+/* El tablero del Pipeline, con el tablero de operaciones: una
+   columna por etapa, tarjetas dentro y la misma barra de filtros arriba. La
+   tabla sigue ahí para cuando hay que leer todas las columnas de una fila. */
+.cols{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;align-items:flex-start}
+.col{background:var(--blanco);border:1px solid var(--borde);border-radius:14px;min-width:238px;max-width:260px;
+  flex:0 0 auto;display:flex;flex-direction:column;max-height:66vh}
+.colh{padding:11px 13px;border-bottom:1px solid var(--borde);position:sticky;top:0;background:var(--blanco);border-radius:14px 14px 0 0}
+.colh .n{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.colh .c{font-size:11px;color:var(--texto-2);margin-top:2px}
+.cards{padding:9px;overflow-y:auto;flex:1;min-height:70px}
+.pcard{background:var(--blanco);border:1px solid var(--borde);border-radius:10px;padding:9px 10px;margin-bottom:8px;font-size:12.5px;cursor:pointer}
+.pcard:hover{border-color:var(--morado)}
+.pcard.sincontacto{border-left:3px solid var(--rosa);background:var(--rosa-soft)}
+.pcard .nm{font-weight:700;margin-bottom:3px}
+.pcard .mt{color:var(--texto-2);font-size:11px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ptag{border-radius:5px;padding:1px 6px;font-size:10px;font-weight:800}
+.ptag.ad{background:var(--gris-claro);color:var(--texto-2)}
+.verMas{width:100%;padding:8px;border:1px dashed var(--borde);background:transparent;border-radius:10px;color:var(--texto-2);font-size:12px;cursor:pointer}
+.vistaSel{display:flex;gap:6px}
+.vistaSel button{background:none;border:1px solid var(--borde);border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--texto-2);cursor:pointer}
+.vistaSel button.on{background:var(--morado);border-color:var(--morado);color:#fff}
+.res-circ{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;padding:16px 0 6px;border-bottom:1px solid var(--borde);margin-bottom:12px}
+.rc{width:112px;text-align:center}
+.rc .ro{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:800;margin:0 auto 7px;border:3px solid var(--borde);background:var(--blanco);
+  font-variant-numeric:tabular-nums;line-height:1}
+.rc.ok .ro{border-color:#58d68d;color:#1e7a4c}
+.rc.mid .ro{border-color:var(--morado);color:var(--morado)}
+.rc.cash .ro{border-color:#f5c04a;color:#8a6200;font-size:18px}
+.rc .rl{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--texto-2)}
+.rc .rs{font-size:10.5px;color:var(--texto-2);opacity:.8;margin-top:2px}
+.fbusca{font-family:inherit;font-size:12.5px;padding:6px 12px;border:1px solid var(--borde);border-radius:999px;background:var(--blanco);color:var(--texto);min-width:230px}
+.fbusca:focus{outline:none;border-color:var(--morado)}
+.don-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.don-h{padding:13px 16px;font-size:13.5px;font-weight:700;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dc-btn{background:none;border:1px solid var(--borde);border-radius:8px;width:24px;height:24px;cursor:pointer;color:var(--texto-2);display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+.dc-btn:hover,.dc-btn.on{border-color:var(--morado);color:var(--morado)}
+.don-b{padding:16px}
+.dn-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dn-fig{position:relative;width:180px;height:180px;flex-shrink:0;margin:0 auto}
+.dn-leg{flex:1;min-width:150px;display:flex;flex-direction:column;gap:7px}
+.dn-leg .ln{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dn-leg .ln b{font-weight:700;font-variant-numeric:tabular-nums}
+.dn-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.dn-nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dn-pct{color:var(--texto-2);width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.dseg{transition:opacity .15s}
+.dsvg:hover .dseg{opacity:.45}
+.dsvg .dseg:hover{opacity:1}
+.dn-vacio{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 12px;color:var(--texto-2);font-size:12.5px;text-align:center}
+.dc-pop{position:fixed;z-index:200;background:var(--blanco);border:1px solid var(--borde);border-radius:14px;box-shadow:var(--shadow-lg);padding:14px;width:250px;max-height:70vh;overflow:auto}
+.dc-pop h4{font-size:13px;margin-bottom:4px}
+.dc-pop .hint{font-size:11.5px;color:var(--texto-2);margin-bottom:10px;line-height:1.4}
+.dc-it{margin-bottom:8px}
+.dc-row{display:flex;align-items:center;gap:9px;font-size:12.5px}
+.dc-sw{width:20px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.15);cursor:pointer;flex-shrink:0;padding:0}
+.dc-pal{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:7px 0 2px}
+.dc-pal[hidden]{display:none}
+.dc-c{width:100%;aspect-ratio:1;border-radius:5px;border:2px solid transparent;cursor:pointer;padding:0}
+.dc-c.on{border-color:var(--negro)}
+.dc-ft{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--borde);padding-top:10px;margin-top:4px}
+.dc-ft button{font-family:inherit;background:var(--gris-claro);border:none;border-radius:8px;padding:6px 11px;font-size:11.5px;font-weight:650;cursor:pointer;color:var(--texto-2)}
+.fn-step{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.fn-lbl{width:150px;font-size:12.5px;color:var(--texto-2);flex-shrink:0}
+.fn-bar{flex:1;height:30px;background:var(--gris-claro);border-radius:8px;overflow:hidden;position:relative}
+.fn-fill{height:100%;background:linear-gradient(90deg,var(--morado),var(--rosa));border-radius:8px;transition:width .6s var(--ease);min-width:3px}
+.fn-n{position:absolute;left:10px;top:0;height:30px;display:flex;align-items:center;font-size:12.5px;font-weight:700}
+.fn-pct{width:62px;text-align:right;font-size:12px;color:var(--texto-2);font-variant-numeric:tabular-nums;flex-shrink:0}
+.spark{display:flex;align-items:flex-end;gap:4px;height:56px}
+.spark .sb{flex:1;background:var(--morado);border-radius:4px 4px 0 0;min-height:3px;transition:height .6s var(--ease);position:relative}
+.spark .sb.off{background:var(--borde)}
+.spark .sb small{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:9px;color:var(--texto-2)}
+.anio-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px;padding-top:14px;border-top:1px solid var(--borde)}
+.anio-stats .lb{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--texto-2);font-weight:700}
+.anio-stats .vl{font-size:17px;font-weight:750;font-variant-numeric:tabular-nums;margin-top:3px}
+.podio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 16px 4px}
+.pod{background:var(--gris-claro);border-radius:12px;padding:13px;text-align:center}
+.pod .pos{font-size:18px}
+.pod .nm{font-size:12.5px;font-weight:700;margin:5px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .cs{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+/* ---------- CAPTACIÓN ---------- */
+.capt-blk.hidden{display:none}
+.pad{padding:16px 18px}
+.nota{font-size:11.5px;color:var(--texto-2);line-height:1.65;margin-top:13px;padding-top:11px;border-top:1px solid var(--borde)}
+.cap-sub{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--texto-2);font-weight:700;margin:4px 0 10px}
+.cap-sub.sep{margin-top:22px}
+.cap-pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:12px}
+.cap-p{border:1px solid var(--borde);border-radius:12px;padding:13px 14px;background:var(--blanco)}
+.cap-p.meta{background:linear-gradient(135deg,#fff,#f3f9fe);border-color:#cfe5f7}
+.cap-p.crm{background:linear-gradient(135deg,#fff,#fffaf5);border-color:#fde4cf}
+.cap-p .ti{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--texto-2);font-weight:700}
+.cap-p .vl{font-size:23px;font-weight:750;letter-spacing:-.5px;margin:6px 0 3px;font-variant-numeric:tabular-nums}
+.cap-p .cv{font-size:11.5px;color:var(--texto-2)}
+.cap-p .co{font-size:12.5px;font-weight:700;margin-top:8px;padding-top:8px;border-top:1px solid var(--borde);font-variant-numeric:tabular-nums}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+.mini{border:1px solid var(--borde);border-radius:12px;padding:13px 14px}
+.mini .ti{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--texto-2);font-weight:700}
+.mini .nm{font-size:14px;font-weight:700;margin:7px 0 3px}
+.mini .vl{font-size:21px;font-weight:750;font-variant-numeric:tabular-nums}
+.mini .cv{font-size:11.5px;color:var(--texto-2);margin-top:3px}
+.mini .mu{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:7px;color:#9a5b00}
+.mini .mu.ok{color:#2f7a3c}
+.aviso{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:11px;background:var(--rosa-soft);font-size:12.5px;line-height:1.55;margin-bottom:9px}
+.aviso.ok{background:#f4fbf4}
+.aviso b{font-weight:700}
+.mad-row{display:flex;align-items:center;gap:12px;margin-bottom:11px;font-size:12.5px}
+.mad-m{width:104px;flex-shrink:0;color:var(--texto-2)}
+.mad-bar{flex:1;height:28px;background:var(--gris-claro);border-radius:8px;position:relative;overflow:hidden}
+.mad-f{height:100%;background:linear-gradient(90deg,var(--morado),var(--rosa));min-width:2px}
+.mad-c{position:absolute;left:0;top:0;height:28px;background:rgba(0,0,0,.13)}
+.mad-n{position:absolute;left:11px;top:0;height:28px;display:flex;align-items:center;font-size:12px;font-weight:700}
+.mad-x{width:120px;text-align:right;font-variant-numeric:tabular-nums}
+.mad-x b{font-weight:750}
+.ll-notas{white-space:pre-wrap;font-size:13px;line-height:1.7}
+/* ---------- BOTONES ---------- */
+.btn{font-family:inherit;border:none;cursor:pointer;font-weight:700;font-size:13px;border-radius:11px;padding:9px 16px;transition:transform .18s var(--ease),box-shadow .18s var(--ease),filter .18s var(--ease)}
+.btn-primary{background:linear-gradient(135deg,var(--morado),var(--rosa));color:var(--negro)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);filter:saturate(1.1)}
+.btn-add{background:var(--negro);color:#fff;padding:7px 14px;font-size:12px;border-radius:999px}
+.btn-add:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.btn-ghost{background:var(--gris-claro);color:var(--texto-2)}
+.btn-ghost:hover{background:#ececef}
+.btn-danger{background:#ffe0e0;color:#b23b3b}
+.btn-danger:hover{background:#ffd0d0}
+.icon-btn{background:none;border:none;cursor:pointer;font-size:14px;padding:4px 7px;border-radius:8px;opacity:.55;transition:opacity .15s,background .15s}
+.icon-btn:hover{opacity:1;background:var(--gris-claro)}
+td.act{text-align:center;width:42px}
+/* ---------- DRAWER ---------- */
+#overlay{position:fixed;inset:0;background:rgba(29,29,31,.32);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .28s var(--ease);z-index:90}
+#overlay.open{opacity:1;pointer-events:auto}
+/* 100dvh y no 100vh: en el celular la barra del navegador tapa el final de
+   la pantalla, y con 100vh el pie del formulario (donde está Guardar)
+   quedaba debajo de esa barra. En el escritorio miden lo mismo. */
+#drawer{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:430px;max-width:96vw;background:var(--blanco);box-shadow:var(--shadow-lg);
+  transform:translateX(105%);transition:transform .3s var(--ease);z-index:100;display:flex;flex-direction:column}
+#drawer.open{transform:translateX(0)}
+.drawer-h{padding:20px 22px;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center}
+.drawer-h h3{font-size:17px;font-weight:750}
+.drawer-x{background:var(--gris-claro);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--texto-2);transition:background .18s}
+.drawer-x:hover{background:#e7e7ec}
+/* En el celular el pie del formulario puede quedar debajo de la barra del
+   navegador, así que el mismo Guardar va también en el encabezado. */
+.drawer-save-top{display:none;padding:7px 14px;font-size:13px}
+@media(max-width:820px){.drawer-save-top{display:inline-block}}
+.drawer-body{padding:22px;overflow-y:auto;overflow-x:hidden;flex:1}
+/* modal de solo-lectura para contexto */
+#textOverlay{position:fixed;inset:0;background:rgba(29,29,31,.4);backdrop-filter:blur(2px);display:none;z-index:200}
+#textModal{position:fixed;z-index:201;display:none;top:50%;left:50%;transform:translate(-50%,-50%);width:580px;max-width:92vw;max-height:80vh;background:var(--blanco);border-radius:16px;box-shadow:var(--shadow-lg);flex-direction:column}
+#textOverlay.open{display:block}
+#textModal.open{display:flex}
+#valOverlay{position:fixed;inset:0;background:rgba(29,29,31,.5);backdrop-filter:blur(2px);display:none;z-index:210}
+#valModal{position:fixed;z-index:211;display:none;top:50%;left:50%;transform:translate(-50%,-50%);width:420px;max-width:92vw;background:var(--blanco);border-radius:16px;box-shadow:var(--shadow-lg);padding:24px 26px}
+#valModal.open,#valOverlay.open{display:block}
+#valModal h3{margin:0 0 6px;font-size:17px;color:var(--negro)}
+#valModal p{margin:0;color:var(--texto-2);font-size:13.5px}
+#valModal ul{margin:12px 0 20px;padding-left:20px;color:var(--negro);font-size:14px}
+#valModal li{margin:5px 0;font-weight:600}
+#valModal .btn-entiendo{width:100%;padding:12px;border:none;border-radius:11px;background:#0062CC;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.text-modal-h{padding:16px 20px;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+#textModalBody{padding:20px;overflow-y:auto;white-space:pre-wrap;font-size:13px;line-height:1.6;color:var(--negro)}
+.ctx{cursor:pointer}
+.drawer-foot{padding:16px 22px;padding-bottom:calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--borde);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;background:var(--blanco);position:sticky;bottom:0;z-index:2}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:12px;font-weight:650;color:var(--texto-2);margin-bottom:6px}
+.field input,.field select{width:100%;min-width:0}
+.field textarea{width:100%;min-width:0;font-family:inherit;font-size:13px;padding:8px 12px;border:1px solid var(--borde);border-radius:10px;min-height:64px;resize:vertical;outline:none}
+.field textarea:focus{border-color:var(--morado);box-shadow:0 0 0 3px rgba(217,184,232,.25)}
+.field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.grp{border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:15px}
+.grp .grp-t{font-size:13px;font-weight:750;margin-bottom:10px}
+.grp-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grp-4 label{font-size:11px;text-align:center;color:var(--texto-2);font-weight:600;display:block;margin-bottom:4px}
+.grp-4 input{width:100%;min-width:0;text-align:center;padding:7px 4px}
+.grp-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grp-3 label{font-size:11px;text-align:center;color:var(--texto-2);font-weight:600;display:block;margin-bottom:4px}
+.grp-3 input{width:100%;min-width:0;text-align:center;padding:7px 4px}
+@media(max-width:900px){.kpi-grid,.kpi-grid.g5{grid-template-columns:repeat(2,1fr)}#sidebar{width:62px}.brand .title,.brand .sub,.navitem span.txt,.sidebar-foot{display:none}.navitem{justify-content:center}}
+</style>
+<style>/* simplificado: sin anuncios ni calificación */
+.kpi:has(#k_cashrev),.kpi:has(#k_gasto),.kpi:has(#k_roas),.kpi:has(#k_calif){display:none!important}
+.volver{display:block;margin:0 10px 8px;padding:8px 10px;border-radius:9px;font-size:13px;color:inherit;text-decoration:none;opacity:.75}.volver:hover{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<nav id="sidebar">
+  <div class="brand">
+    <div class="logo" id="brandLogo" style="background:linear-gradient(135deg,#479FFF,#0062CC)"><span style="color:#fff;font-weight:800;font-size:15px">Y</span></div>
+    <div>
+      <div class="title" id="brandTitle">Mi negocio</div>
+      <div class="sub" id="brandSub">CRM de ventas</div>
+    </div>
+  </div>
+  <a class="volver" href="/">← Tablero</a>
+  <button class="navitem active" data-view="home"><span class="ico">📊</span><span class="txt">Dashboard</span></button>
+  <button class="navitem" data-view="pipeline"><span class="ico">🎯</span><span class="txt">Pipeline</span></button>
+  <button class="navitem" data-view="ads" style="display:none"><span class="ico">📣</span><span class="txt">Captación</span></button>
+  <button class="navitem" data-view="leaderboards" style="display:none"><span class="ico">🏆</span><span class="txt">Métricas</span></button>
+  <button class="navitem" data-view="closers" style="display:none"><span class="ico">👤</span><span class="txt">Closers</span></button>
+  <button class="navitem" data-view="agendas"><span class="ico">📋</span><span class="txt">CRM Agendas</span></button>
+  <button class="navitem" data-view="setters" style="display:none"><span class="ico">📞</span><span class="txt">Setters</span></button>
+  <button class="navitem" data-view="pagos"><span class="ico">💰</span><span class="txt">Registro de Pagos</span></button>
+  <button class="navitem" data-view="cuotas" style="display:none"><span class="ico">💸</span><span class="txt">Cuotas</span></button>
+  <button class="navitem" data-view="config"><span class="ico">⚙️</span><span class="txt">Config</span></button>
+  <div class="sidebar-foot" id="brandFoot">Datos en vivo</div>
+</nav>
+
+<!-- ============ MAIN ============ -->
+<div id="main">
+  <div class="topbar">
+    <h1 id="viewTitle">📊 Dashboard</h1>
+    <div class="who"><span id="cargando" style="display:none">Cargando datos…</span><span id="brandWho"></span><div class="avatar" id="brandAvatar">Y</div></div>
+  </div>
+
+  <!-- ===== HOME / DASHBOARD ===== -->
+  <section class="view" id="view-home">
+    <div class="periodbar">
+      <label>🗓 Período</label>
+      <select id="periodSelect"></select>
+      <label>Desde</label><input type="date" id="dDesde">
+      <label>Hasta</label><input type="date" id="dHasta">
+      <span class="pill" id="periodPill"></span>
+    </div>
+
+    <div class="section-h">💵 Financiero</div>
+    <div class="kpi-grid g5" id="kpiFin"></div>
+    <div class="section-h">⚙️ Operativo</div>
+    <div class="kpi-grid" id="kpiOps"></div>
+    <div class="section-h">🎯 Funnel</div>
+    <div class="kpi-grid g5" id="kpiFunnel"></div>
+
+    <div style="display:none;grid-template-columns:1fr 1fr;gap:18px">
+      <div class="card">
+        <div class="card-h">🏆 Top Closers <span class="pill">período</span></div>
+        <table id="tblTopClosers"></table>
+      </div>
+      <div class="card">
+        <div class="card-h">📞 Top Setters <span class="pill">período</span></div>
+        <table id="tblTopSetters"></table>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:18px">
+      <div class="card">
+        <div class="card-h">📥 Leads por Fuente</div>
+        <table id="tblFuentes"></table>
+      </div>
+      <div class="card">
+        <div class="card-h">📈 Cash-in últimas 8 semanas</div>
+        <div class="bars-chart" id="chartCash"></div>
+      </div>
+    </div>
+
+    <div class="section-h">📊 Gráficos</div>
+    <div class="gr-chips" id="grChips"></div>
+    <div class="don-grid" id="donGrid">
+      <div class="card"><div class="don-h"><span>Cash por closer</span><button class="dc-btn" title="Colores del anillo" onclick="dcOpen('closers',this)">◎</button></div><div class="don-b" id="don-closers"></div></div>
+      <div class="card"><div class="don-h"><span>Cash por programa</span><button class="dc-btn" title="Colores del anillo" onclick="dcOpen('programa',this)">◎</button></div><div class="don-b" id="don-programa"></div></div>
+      <div class="card"><div class="don-h"><span>Cash por fuente</span><button class="dc-btn" title="Colores del anillo" onclick="dcOpen('fuente',this)">◎</button></div><div class="don-b" id="don-fuente"></div></div>
+      <div class="card"><div class="don-h"><span>Cash por concepto</span><button class="dc-btn" title="Colores del anillo" onclick="dcOpen('concepto',this)">◎</button></div><div class="don-b" id="don-concepto"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:18px">
+      <div class="card">
+        <div class="card-h">🎯 Embudo comercial <span class="pill" id="pillEmbudo"></span></div>
+        <div style="padding:18px 18px 8px" id="funnelViz"></div>
+      </div>
+      <div class="card">
+        <div class="card-h">💶 Cash collected del año <span class="pill" id="pillAnio"></span></div>
+        <div style="padding:18px">
+          <div style="font-size:30px;font-weight:750;font-variant-numeric:tabular-nums" id="anioCash">—</div>
+          <div style="font-size:12.5px;color:var(--texto-2);margin-top:2px" id="anioSub"></div>
+          <div class="spark" id="anioSpark" style="margin:18px 0 20px"></div>
+          <div class="anio-stats">
+            <div><div class="lb">Pagos</div><div class="vl" id="anioPagos">—</div></div>
+            <div><div class="lb">Ticket prom.</div><div class="vl" id="anioTicket">—</div></div>
+            <div><div class="lb">Mejor mes</div><div class="vl" id="anioMejor">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">📅 Cash mensual <span class="pill">año en curso</span></div>
+      <table id="tblMensual"></table>
+    </div>
+    <div class="card">
+      <div class="card-h">🏆 Ranking de closers · cash acumulado del año <span class="pill">año en curso</span></div>
+      <div class="podio" id="clPodio"></div>
+      <table id="tblRanking"></table>
+    </div>
+  </section>
+
+
+  <!-- ===== LEADERBOARDS ===== -->
+  <!-- ===== PIPELINE ===== -->
+  <section class="view hidden" id="view-pipeline">
+    <div class="periodbar"><label>🗓 Período</label><select id="periodSelect7"></select><span class="pill" id="periodPill7"></span><span style="margin-left:auto" class="pill" id="pipeCount"></span></div>
+    <div class="kpi-grid" id="pipeKpis" style="margin-bottom:18px"></div>
+    <div class="filtros" id="pipeFiltros">
+      <div class="fgrupo" id="fEstado"></div>
+      <div class="fgrupo" id="fQuien"></div>
+      <div class="fgrupo" id="fAnuncio"></div>
+      <div class="fgrupo" id="fFuente"></div>
+      <div class="fgrupo">
+        <span class="et">Buscar</span>
+        <input class="fbusca" id="fBuscar" placeholder="nombre, teléfono o correo">
+        <button class="gr-chip limpia" id="pipeLimpia" hidden>✕ Quitar los filtros y ver todo</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <span>🎯 Pipeline <span class="pill">todo el que toca la landing, antes de ser agenda</span></span>
+        <span style="display:flex;gap:8px;align-items:center">
+          <span class="vistaSel"><button id="pvTablero" class="on" onclick="setPipeVista('tablero')">Tablero</button><button id="pvTabla" onclick="setPipeVista('tabla')">Tabla</button></span>
+          <button class="btn btn-add" onclick="openPipeForm()">+ Nuevo registro</button>
+        </span>
+      </div>
+      <div id="pipeTablero"></div>
+      <div class="lb-wrap" id="pipeTablaWrap" hidden><table id="tblPipeline"></table></div>
+    </div>
+  </section>
+
+  <!-- ===== CAPTACIÓN ===== -->
+  <section class="view hidden" id="view-ads">
+    <div class="periodbar"><label>🗓 Período</label><select id="periodSelect8"></select><span class="pill" id="periodPill8"></span><span style="margin-left:auto" class="pill" id="adsGastoPill"></span></div>
+    <div class="gr-chips" id="captChips"></div>
+
+    <div class="capt-blk" data-capt="dinero">
+      <div class="kpi-grid g5" id="captDinero" style="margin-bottom:18px"></div>
+      <div class="card">
+        <div class="card-h"><span>🔔 Qué mirar hoy</span><span class="pill">sale de los números del período</span></div>
+        <div class="pad" id="captAlertas"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>🔥 Los últimos 7 días, anuncio por anuncio</span><span class="pill">no depende del período</span></div>
+        <div class="lb-wrap"><table id="tblCapt7"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>🏅 El embudo que más ha facturado</span><span class="pill" id="captPodioPill"></span></div>
+        <div class="pad"><div class="mini-grid" id="captPodio"></div></div>
+      </div>
+    </div>
+
+    <div class="capt-blk hidden" data-capt="embudo">
+      <div class="card">
+        <div class="card-h"><span>🧭 Del dólar a la venta</span><span class="pill" id="captPasosPill"></span></div>
+        <div class="pad">
+          <div class="cap-sub">De Meta · del dólar al registro</div>
+          <div class="cap-pasos" id="captPasosMeta"></div>
+          <div class="cap-sub sep">Del CRM · lo que Meta no ve</div>
+          <div class="cap-pasos" id="captPasosCrm"></div>
+          <div class="nota" id="captPasosNota"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="capt-blk hidden" data-capt="embudos">
+      <div class="card">
+        <div class="card-h"><span>🥇 Los más baratos de cada paso</span><span class="pill">con menos de 10 no se decide</span></div>
+        <div class="pad"><div class="mini-grid" id="captBaratos"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>🚰 Embudo a embudo</span><span class="pill">lo que cuesta, lo que pasa en la llamada y lo que vuelve</span></div>
+        <div class="lb-wrap"><table id="tblCaptFuente"></table></div>
+        <div class="pad" style="padding-top:2px"><div class="nota" id="captFuenteNota" style="border:none;margin:0;padding:0"></div></div>
+      </div>
+    </div>
+
+    <div class="capt-blk hidden" data-capt="tablas">
+      <div class="kpi-grid" id="adsKpis" style="margin-bottom:18px"></div>
+      <div class="card">
+        <div class="card-h"><span>📣 Por anuncio</span><span class="pill">el nombre se escribe igual aquí, en el Pipeline y en Meta, o el cruce no sale</span></div>
+        <div class="lb-wrap"><table id="tblAdsAnuncio"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>📁 Por campaña</span></div>
+        <div class="lb-wrap"><table id="tblAdsCampana"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>📅 Gasto cargado por día</span><button class="btn btn-add" onclick="openAdsForm()">+ Cargar día</button></div>
+        <div class="lb-wrap"><table id="tblAdsDias"></table></div>
+      </div>
+    </div>
+
+    <div class="capt-blk hidden" data-capt="maduracion">
+      <div class="card">
+        <div class="card-h"><span>⏳ Lo que devuelve cada mes de inversión</span><span class="pill">los 6 meses hasta hoy · no depende del período</span></div>
+        <div class="pad"><div id="captMaduracion"></div><div class="nota" id="captMadNota"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span>📆 Cuánto tardan en comprar</span><span class="pill">todas las ventas con lead cruzado</span></div>
+        <div class="pad"><div class="mini-grid" id="captTardan"></div><div class="nota" id="captTardanNota"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view hidden" id="view-leaderboards">
+    <div class="periodbar">
+      <label>🗓 Período</label>
+      <select id="periodSelect2"></select>
+      <span class="pill" id="periodPill2"></span>
+      <span style="margin-left:auto" class="pill">17 KPIs · 4 closers</span>
+    </div>
+    <div class="card lb-wrap">
+      <div class="card-h"><span>🏆 Métricas de Closers</span><button class="btn btn-add" onclick="openMinsForm()">✏️ Editar mínimos esperados</button></div>
+      <table class="lb-table" id="tblLeaderboard"></table>
+    </div>
+  </section>
+
+  <!-- ===== CLOSERS ===== -->
+  <section class="view hidden" id="view-closers">
+    <div class="periodbar"><label>🗓 Período</label><select id="periodSelect3"></select><span class="pill" id="periodPill3"></span></div>
+    <div class="kpi-grid" id="closerCards" style="margin-bottom:22px"></div>
+    <div class="card">
+      <div class="card-h"><span>👤 Leads</span><button class="btn btn-add" onclick="openLeadForm()">+ Nuevo lead</button></div>
+      <div class="filtros" id="closerFiltros">
+        <div class="fgrupo" id="fcCloser"></div>
+        <div class="fgrupo" id="fcSetter"></div>
+      </div>
+      <div class="res-circ" id="closerFiltroResumen"></div>
+      <div class="lb-wrap"><table id="tblCloserLeads"></table></div>
+    </div>
+  </section>
+
+  <!-- ===== CRM AGENDAS (todos los leads, cronológico) ===== -->
+  <section class="view hidden" id="view-agendas">
+    <div class="periodbar"><label>🗓 Período</label><select id="periodSelect6"></select><span class="pill" id="periodPill6"></span><span style="margin-left:auto" class="pill" id="agendasCount"></span></div>
+    <div class="card">
+      <div class="card-h"><span>📋 CRM Agendas <span class="pill">todos los closers · por fecha de llamada</span></span><button class="btn btn-add" onclick="openLeadForm()">+ Nuevo lead</button></div>
+      <div class="lb-wrap"><table id="tblAgendas"></table></div>
+    </div>
+  </section>
+
+  <!-- ===== SETTERS ===== -->
+  <section class="view hidden" id="view-setters">
+    <div class="periodbar"><label>🗓 Período</label><select id="periodSelect4"></select><span class="pill" id="periodPill4"></span></div>
+    <div class="kpi-grid" id="setterCards" style="grid-template-columns:repeat(2,1fr);margin-bottom:22px"></div>
+    <div class="card">
+      <div class="card-h"><span>📞 Input diario <select id="setterPick" style="font-size:13px"></select></span><button class="btn btn-add" onclick="openSetterForm()">+ Nuevo input</button></div>
+      <div class="lb-wrap"><table id="tblSetterInputs"></table></div>
+    </div>
+  </section>
+
+  <!-- ===== PAGOS ===== -->
+  <section class="view hidden" id="view-pagos">
+    <div class="periodbar"><label>🗓 Período</label><select id="periodSelect5"></select><span class="pill" id="periodPill5"></span><span style="margin-left:auto" class="pill" id="pagosTotal"></span></div>
+    <div class="card">
+      <div class="card-h"><span>💰 Registro de Pagos <span class="badge-phase">FUENTE DE VERDAD</span></span><button class="btn btn-add" onclick="openPagoForm()">+ Nuevo pago</button></div>
+      <div class="lb-wrap"><table id="tblPagos"></table></div>
+    </div>
+  </section>
+
+  <!-- ===== CUOTAS ===== -->
+  <section class="view hidden" id="view-cuotas">
+    <div style="display:grid;grid-template-columns:2.2fr 1fr;gap:18px">
+      <div class="card">
+        <div class="card-h"><span>💸 Cuotas pendientes</span><button class="btn btn-add" onclick="openCuotaForm()">+ Nueva cuota</button></div>
+        <div class="lb-wrap"><table id="tblCuotas"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h">📊 Resumen de cobro</div>
+        <div id="cuotasKpis" style="padding:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONFIG ===== -->
+  <section class="view hidden" id="view-config">
+    <div class="card" style="max-width:680px">
+      <div class="card-h">⚙️ Configuración</div>
+      <div style="padding:18px;display:grid;gap:18px">
+        <div style="display:none"><div class="section-h" style="margin:0 0 8px">💱 Tipo de cambio</div><input type="number" id="cfgTC" style="width:160px">
+          <div style="font-size:12px;color:var(--texto-2);margin-top:6px">Tasa fija. Todo pago en colones se convierte y se muestra en dólares en el Dashboard con este valor.</div></div>
+        <div><div class="section-h" style="margin:0 0 8px">💸 Gasto en Ads por mes ($)</div>
+          <div style="font-size:12px;color:var(--texto-2);margin-bottom:10px">Carga el gasto de cada mes. El Dashboard suma los meses que caen dentro del período seleccionado para calcular el ROAS.</div>
+          <div id="adsEditor"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+            <input type="month" id="adsMes"><input type="number" id="adsMonto" placeholder="$" style="width:120px">
+            <button class="btn btn-add" onclick="addAdsSpend()">+ Agregar / actualizar mes</button>
+          </div>
+        </div>
+        <div><div class="section-h" style="margin:0 0 8px">👥 Equipo y productos</div>
+          <div style="font-size:12px;color:var(--texto-2);margin-bottom:12px">Agrega closers, setters y productos — se reflejan en todas las pestañas y formularios. El ⏸ marca inactivo (conserva el histórico pero lo saca de los formularios de asignación); ▶ lo reactiva.</div>
+          <div id="teamEditor"></div>
+        </div>
+        <button onclick="applyConfig()" style="background:linear-gradient(135deg,var(--morado),var(--rosa));border:none;padding:11px 20px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;width:fit-content">Aplicar cambios</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ DRAWER (formularios de captura) ============ -->
+<div id="overlay" onclick="closeDrawer()"></div>
+<aside id="drawer">
+  <div class="drawer-h"><h3 id="drawerTitle"></h3>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-primary drawer-save-top" id="drawerSaveTop">Guardar</button>
+      <button class="drawer-x" onclick="closeDrawer()">✕</button>
+    </div></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <button class="btn btn-danger" id="drawerDelete" style="margin-right:auto;display:none">Eliminar</button>
+    <button class="btn btn-ghost" onclick="closeDrawer()">Cancelar</button>
+    <button class="btn btn-primary" id="drawerSave">Guardar</button>
+  </div>
+</aside>
+
+<!-- Modal de solo-lectura para leer contexto setter/closer sin editar -->
+<div id="textOverlay" onclick="closeText()"></div>
+<div id="textModal">
+  <div class="text-modal-h"><span id="textModalTitle">Contexto</span><button class="drawer-x" onclick="closeText()">✕</button></div>
+  <div id="textModalBody"></div>
+</div>
+
+<!-- Pop-up de validación: campos importantes obligatorios al guardar un lead -->
+<div id="valOverlay" onclick="closeVal()"></div>
+<div id="valModal">
+  <h3>⚠️ Faltan campos importantes</h3>
+  <p>No puedes terminar de guardar el lead sin completar:</p>
+  <ul id="valList"></ul>
+  <button class="btn-entiendo" onclick="closeVal()">Entiendo, volver a completar</button>
+</div>
+
+<!-- Supabase (backend en la nube, tiempo real). Si dejás las credenciales vacías, la app corre en modo local. -->
+<!-- base white-label: arranca en cero -->
+<script src="/api/config"></script>
+<script>
+/* ============================================================
+   CONFIG SUPABASE  ←←← PEGÁ ACÁ LOS DATOS DE TU PROYECTO
+   (Supabase → Project Settings → API)
+   Si los dejás vacíos, la app funciona en MODO LOCAL (este navegador).
+   ============================================================ */
+const SUPABASE_URL = (window.TABLERO_CFG||{}).url || "";
+const SUPABASE_ANON_KEY = (window.TABLERO_CFG||{}).key || "";
+</script>
+<!-- La librería de Supabase solo se baja si hay base conectada: sin base no hay nada que esperar -->
+<script>if(SUPABASE_URL){document.getElementById("cargando").style.display="";document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>');}</script>
+<script>
+const sb = (SUPABASE_URL && window.supabase)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+/* Se entra con la misma sesión del tablero. */
+if(sb) sb.auth.getSession().then(function(r){ if(!r.data.session) location.replace("/"); });
+
+
+/* ============================================================
+   DATA LAYER
+   Modo nube (sb): datos desde Supabase, en tiempo real.
+   Modo local: SEED histórico (crm_seed.js) + localStorage.
+   ============================================================ */
+/* ============ CONFIGURACIÓN DE MARCA (cambiá esto para tu cliente) ============ */
+const MARCA     = (window.TABLERO_CFG||{}).nombre || "Mi negocio";
+const MARCA_SUB = "CRM de ventas";
+const LOGO      = '<span style="color:#fff;font-weight:800;font-size:15px">'+(MARCA.trim()[0]||"M").toUpperCase()+'</span>';
+const COLOR     = (window.TABLERO_CFG||{}).color || "#0a84ff";
+const COLOR_2   = COLOR;
+const COLOR_3   = COLOR;
+function _hexA(hex,a){try{const n=hex.replace("#","");const r=parseInt(n.substr(0,2),16),g=parseInt(n.substr(2,2),16),b=parseInt(n.substr(4,2),16);return "rgba("+r+","+g+","+b+","+a+")";}catch(e){return hex;}}
+function applyBrand(){
+  const R=document.documentElement.style;
+  R.setProperty("--morado",COLOR); R.setProperty("--rosa",_hexA(COLOR,.32)); R.setProperty("--rosa-soft",_hexA(COLOR,.10));
+  const s=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
+  s("brandTitle",MARCA); s("brandSub",MARCA_SUB); s("brandWho",""); s("brandAvatar",(MARCA.trim()[0]||"M").toUpperCase());
+  const bl=document.getElementById("brandLogo"); if(bl){bl.innerHTML=LOGO; bl.style.background="linear-gradient(135deg,"+COLOR_2+","+COLOR_3+")";}
+  document.title=MARCA+" · CRM de ventas";
+}
+applyBrand();
+let CLOSERS = [];
+let SETTERS = [];
+const TEAM_CLOSERS = [];   // se cargan desde Config
+const TEAM_SETTERS = [];   // se cargan desde Config
+const PRICE_BASE = {
+  "[por llenar]": 0
+}; // Programas y precios de lista en dólares. Todavía no se saben: se cargan desde Config
+   // o acá. El nombre tiene que estar escrito IGUAL que en el pago, o el CRM no le encuentra
+   // precio y el facturado sale en cero.
+let PRICE = {...PRICE_BASE};
+let PRODUCTOS = Object.keys(PRICE);
+const CLOSED = ["Adentro en llamada","Adentro en seguimiento"]; // situaciones que cuentan como cierre. La reserva NO es un cierre: es cash, y el cierre llega cuando entra el PIF o la 1ra cuota.
+
+// tipoCambio = CRC por USD. Fijo editable en Config. Todo pago en colones se convierte a USD con esta tasa.
+const CONFIG = { tipoCambio:1, gastosAds:[], lbMins:{}, closers:[], setters:[], productos:[], inactivos:[] }; // productos:[{nombre,precio}]; closers/setters/inactivos: nombres agregados desde Config
+
+// ---- LEADS / AGENDAS (la espina dorsal) ----
+// presento Sí/No, califica Sí/No, situacion, pagoLlamada, pagoSeguimiento
+function L(fecha,nombre,closer,setter,presento,califica,situacion,pagoLl,pagoSeg,producto,fuente){
+  return {fecha,nombre,tel:"+51 8"+Math.floor(1000000+Math.random()*8999999),closer,setter,presento,califica,situacion,pagoLl,pagoSeg,producto:producto||"",fuente:fuente||"Ads"};
+}
+const LEADS = [];
+
+// ---- REGISTRO DE PAGOS (fuente de verdad financiera) ----
+function P(fecha,producto,cliente,usd,colones,closer,setter,concepto,metodo){
+  return {fecha,producto,cliente,tel:"+51 8"+Math.floor(1000000+Math.random()*8999999),usd,colones,closer,setter,concepto,metodo,notas:""};
+}
+const PAGOS = [];
+
+// ---- SETTER INPUTS (input diario) ----
+// Categorías: Conversaciones / Comentarios enviados / Llamadas agendadas
+// Conversaciones y Comentarios se dividen por fuente: Ads, Historias, Posts, Follow-ups
+// Llamadas agendadas se dividen por: Historias, Posts, Follow-ups
+function S(fecha,setter, cAds,cHist,cPost,cFup, mAds,mHist,mPost,mFup, lHist,lPost,lFup){
+  return {fecha,setter,
+    conv:{ads:cAds,hist:cHist,post:cPost,fup:cFup},
+    com:{ads:mAds,hist:mHist,post:mPost,fup:mFup},
+    call:{hist:lHist,post:lPost,fup:lFup}};
+}
+const SETTER_INPUTS = [];
+
+// ---- CUOTAS ----
+// montoTotal = valor del plan; abonado = pagado a la fecha; falta = montoTotal - abonado
+function C(programa,alumno,montoTotal,abonado,ultimoCobro,siguienteCobro,closer,situacion,cuota){
+  return {programa,alumno,montoTotal,abonado,ultimoCobro,siguienteCobro,closer,situacion,cuota};
+}
+const CUOTAS = [];
+
+// ---- PIPELINE (todo el que toca la landing, antes de ser agenda) ----
+// etapa: "Tocó la landing" | "Inició formulario" | "Completó formulario" | "Agendó"
+// resultado: lo que el setter marca después de llamarlo
+const PIPELINE = [];
+
+// ---- ADS (una fila por día y por anuncio, como lo da Meta) ----
+const ADS = [];
+
+/* ---- Inyectar SEED histórico si está disponible ---- */
+function applySeed(seed){
+  const repl=(arr,data)=>{if(Array.isArray(data)){arr.length=0;data.forEach(x=>arr.push(x));}};
+  repl(LEADS,seed.leads);repl(PAGOS,seed.pagos);repl(SETTER_INPUTS,seed.setters);repl(CUOTAS,seed.cuotas);
+  if(seed.config)Object.assign(CONFIG,seed.config);
+}
+if(window.CRM_SEED){ applySeed(window.CRM_SEED); }
+
+/* ---- Staff que ya no trabaja (se conserva su data, se marca como inactivo) ---- */
+const INACTIVOS_BASE = [];
+let INACTIVOS = new Set(INACTIVOS_BASE);
+const inactivoTag = name => INACTIVOS.has(name) ? ' <span class="inact">inactivo</span>' : '';
+const inactivoTxt = name => INACTIVOS.has(name) ? name+" (inactivo)" : name;
+const closersActivos = () => CLOSERS.filter(c=>!INACTIVOS.has(c)); // seleccionables para agendar leads nuevos
+
+/* ---- Derivar listas de closers/setters desde los datos (incluye legacy) ---- */
+function rebuildCatalog(){
+  // Productos: base + los agregados desde Config
+  PRICE = {...PRICE_BASE};
+  (CONFIG.productos||[]).forEach(p=>{ if(p&&p.nombre) PRICE[p.nombre]=+p.precio||0; });
+  PRODUCTOS = Object.keys(PRICE);
+  // Inactivos: base + los marcados desde Config
+  INACTIVOS = new Set([...INACTIVOS_BASE, ...(CONFIG.inactivos||[])]);
+}
+function deriveTeam(){
+  const cset=new Set([...TEAM_CLOSERS, ...(CONFIG.closers||[])]);
+  const sset=new Set([...TEAM_SETTERS, ...(CONFIG.setters||[])]);
+  LEADS.forEach(l=>{if(l.closer&&l.closer.trim())cset.add(l.closer.trim()); if(l.setter&&l.setter.trim())sset.add(l.setter.trim());});
+  SETTER_INPUTS.forEach(s=>{if(s.setter&&s.setter.trim())sset.add(s.setter.trim());});
+  CLOSERS=[...cset]; SETTERS=[...sset];
+  rebuildCatalog();
+}
+deriveTeam();
+
+/* ============================================================
+   PERÍODO — presets que calculan {desde,hasta}
+   ============================================================ */
+const PRESETS = ["Hoy","Ayer","Esta semana","Semana pasada","Últimos 7 días","Este mes","Mes pasado","Últimos 30 días","Últimos 2 meses","Este trimestre","Este año","Año pasado","Personalizado"];
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");} // fecha LOCAL (no UTC, evita corrimiento de 1 día en el período)
+function startOfWeek(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(0,0,0,0);return x;}
+function periodRange(preset){
+  const t=new Date(); t.setHours(0,0,0,0);
+  const y=t.getFullYear(), m=t.getMonth();
+  let desde,hasta;
+  switch(preset){
+    case "Hoy": desde=new Date(t);hasta=new Date(t);break;
+    case "Ayer": desde=new Date(t);desde.setDate(t.getDate()-1);hasta=new Date(desde);break;
+    case "Esta semana": desde=startOfWeek(t);hasta=new Date(desde);hasta.setDate(desde.getDate()+6);break;
+    case "Semana pasada": hasta=startOfWeek(t);hasta.setDate(hasta.getDate()-1);desde=new Date(hasta);desde.setDate(hasta.getDate()-6);break;
+    case "Últimos 7 días": hasta=new Date(t);desde=new Date(t);desde.setDate(t.getDate()-6);break;
+    case "Este mes": desde=new Date(y,m,1);hasta=new Date(y,m+1,0);break;
+    case "Mes pasado": desde=new Date(y,m-1,1);hasta=new Date(y,m,0);break;
+    case "Últimos 30 días": hasta=new Date(t);desde=new Date(t);desde.setDate(t.getDate()-29);break;
+    case "Últimos 2 meses": hasta=new Date(t);desde=new Date(t);desde.setDate(t.getDate()-60);break;
+    case "Este trimestre": {const q=Math.floor(m/3)*3;desde=new Date(y,q,1);hasta=new Date(y,q+3,0);break;}
+    case "Este año": desde=new Date(y,0,1);hasta=new Date(y,11,31);break;
+    case "Año pasado": desde=new Date(y-1,0,1);hasta=new Date(y-1,11,31);break;
+    default: return null; // Personalizado
+  }
+  return {desde:iso(desde),hasta:iso(hasta)};
+}
+const STATE={ desde:null, hasta:null, preset:"Este año" };
+
+function inRange(fecha){ return fecha>=STATE.desde && fecha<=STATE.hasta; }
+
+/* ============================================================
+   KPI ENGINE
+   ============================================================ */
+const usd = p => (p.usd||0) + (p.colones||0)/CONFIG.tipoCambio;
+// ---- CRUCE lead ↔ pago por nombre (FINANZAS es la fuente de verdad) ----
+function normName(s){return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim();}
+let PAID_IDX=null;
+/* Quién aparece comprando en finanzas. Solo cuentan las filas de VENTA NUEVA
+   (PIF, Fee, 1ra Cuota). Una reserva no es un cierre, y la 2ª cuota de
+   alguien que compró hace cuatro meses tampoco: si entraran, un alumno viejo
+   pagando su cuota saldría como cierre del mes y el close rate se infla. */
+function buildPaidSet(){ PAID_IDX=new Map(); PAGOS.filter(esVenta).forEach(p=>idxPut(PAID_IDX,p,p.cliente,p.correo)); }
+function pagoFinanzas(l){ if(!PAID_IDX)buildPaidSet(); return !!idxGet(PAID_IDX,l.nombre,l.correo); }
+// un lead cerró si lo dice la situación del CRM O si aparece pagando en finanzas (madre)
+const isClosed = l => CLOSED.includes(l.situacion) || pagoFinanzas(l);
+const valorOf = l => (l.valor!=null && l.valor>0) ? l.valor : (PRICE[l.producto]||0);
+// conceptos que marcan una VENTA (primer pago): Fee / 1ra Cuota / PIF
+const VENTA_CONCEPTOS = ["Fee","1ra Cuota","PIF"];
+const esVenta = p => VENTA_CONCEPTOS.includes((p.concepto||"").trim());
+// Lo facturado en esa venta. Manda el importe real si está escrito en las notas
+// como [fact:2497] (así entran los cobros viejos, cada uno con su descuento).
+// Si no, el número que venga en el nombre del producto, y si no, el precio de
+// lista del catálogo.
+const priceOf = p => {
+  const f=/\[fact:\s*(\d+)\]/.exec(p.notas||""); if(f) return +f[1];
+  const m=/\$?\s*(\d{3,4})/.exec(p.producto||""); return m?+m[1]:(PRICE[p.producto]||0);
+};
+// gasto en ads del período: suma los meses cargados que caen dentro del rango
+function monthRange(m){const [y,mo]=m.split("-").map(Number);return [iso(new Date(y,mo-1,1)),iso(new Date(y,mo,0))];}
+function gastoAdsPeriodo(){
+  // Si hay filas diarias cargadas en la pestaña Ads, manda ese detalle.
+  // Si no hay ninguna en el período, se cae al total mensual que se carga en Config.
+  const porDia=ADS.filter(a=>inRange(a.fecha)).reduce((a,x)=>a+(+x.gasto||0),0);
+  if(porDia>0) return porDia;
+  return (CONFIG.gastosAds||[]).reduce((a,g)=>{const [s,e]=monthRange(g.mes);return a+((s<=STATE.hasta&&e>=STATE.desde)?(+g.monto||0):0);},0);
+}
+function leadsIn(){return LEADS.filter(l=>inRange(l.fecha));}
+function pagosIn(){return PAGOS.filter(p=>inRange(p.fecha));}
+function settersIn(){return SETTER_INPUTS.filter(s=>inRange(s.fecha));}
+function pipeIn(){return PIPELINE.filter(p=>inRange(p.fecha));}
+function adsIn(){return ADS.filter(a=>inRange(a.fecha));}
+
+function dashKPIs(){
+  const lis=leadsIn(), pis=pagosIn(), sis=settersIn();
+  const cash = pis.reduce((a,p)=>a+usd(p),0);
+  const closedLeads = lis.filter(isClosed);
+  // Finanzas desde PAGOS: ventas = filas Fee/1ra/PIF (1 por venta)
+  const ventas = pis.filter(esVenta);
+  const ventasCount = ventas.length;
+  const cashVentas = ventas.reduce((a,p)=>a+usd(p),0);
+  const revenue = ventas.reduce((a,p)=>a+(priceOf(p)||usd(p)),0);   // facturado (opción B: por venta)
+  // Métricas de equipo consistentes con la hoja de Métricas: por closer, no pooled global
+  const closerData = CLOSERS.map(c=>closerKPIs(c));
+  const avgAct=(key,den)=>{const a=closerData.filter(k=>(k[den]||0)>0); return a.length? a.reduce((s,k)=>s+k[key],0)/a.length : 0;};
+  const poolAov=(numK,denK)=>{const num=closerData.reduce((s,k)=>s+(k[numK]||0),0), den=closerData.reduce((s,k)=>s+(k[denK]||0),0); return den? num/den : 0;};
+  const aov = poolAov('cashDia1','ventasDia1'); // AOV Día 1 pooled (total cash ÷ total ventas) — igual que Métricas
+  const gasto = gastoAdsPeriodo();
+  const roas = gasto? revenue/gasto : null;
+  const roasCash = gasto? cash/gasto : null;   // ROAS sobre cash collected
+  const cierres = closedLeads.length;
+  const shows = lis.filter(l=>l.presento==="Sí").length;
+  // Close rate del equipo = promedio de la tasa de cierre EFECTIVA de los closers CON actividad (no arrastra inactivos)
+  const pool=(numK,denK)=>{const n=closerData.reduce((s,k)=>s+(k[numK]||0),0), d=closerData.reduce((s,k)=>s+(k[denK]||0),0); return d? n/d : null;};
+  const closeRate = pool('cierresCalifPres','agendasCalifPres');
+  const huerfanos = closerData.reduce((s,k)=>s+(k.huerfanos||0),0);
+  const convTot = sis.reduce((a,s)=>a+s.conv.ads+s.conv.hist+s.conv.post+s.conv.fup,0);
+  const comTot  = sis.reduce((a,s)=>a+s.com.ads+s.com.hist+s.com.post+s.com.fup,0);
+  // Llamadas agendadas reportadas por setters (por fuente) y tasa agenda/calendario
+  const callsSetterTot = sis.reduce((a,s)=>a+(s.call.ads||0)+(s.call.hist||0)+(s.call.post||0)+(s.call.fup||0),0);
+  const tasaAgendaCal = comTot? callsSetterTot/comTot : null;
+  const callsAg = lis.length;   // agendas reales del período (cuadra con las hojas de closers)
+  const leadsTot = convTot;
+  // Show up del equipo = promedio del show up de los closers CON llamadas agendadas (no arrastra inactivos)
+  const agendadas = lis.filter(l=>l.presento==="Sí"||l.presento==="No").length;
+  const showUp = pool('agendasPres','agendadas');
+  const calif = lis.filter(l=>l.califica==="Sí").length;
+  const califTot = lis.filter(l=>l.califica!=="").length;
+  const pctCalif = califTot? calif/califTot : null;
+  const pctCashRev = revenue? cash/revenue : null;   // % de lo facturado que ya se cobró
+  return {cash,revenue,gasto,roas,roasCash,cierres,shows,closeRate,aov,ventasCount,leadsTot,comTot,callsAg,callsSetterTot,tasaAgendaCal,showUp,pctCalif,pctCashRev,huerfanos};
+}
+
+function closerKPIs(closer){
+  const lis = leadsIn().filter(l=>l.closer===closer);
+  const pis = pagosIn().filter(p=>p.closer===closer);
+  const presentadas = lis.filter(l=>l.presento==="Sí");
+  const califPres = presentadas.filter(l=>l.califica==="Sí");
+  const closed = lis.filter(isClosed);
+  // Un cierre solo entra al numerador de una tasa si su lead está en el mismo universo
+  // que el denominador. Si no, el porcentaje se pasa de 100 (ver references/metricas.md).
+  const cierresCalifPres = califPres.filter(isClosed).length;
+  const cierresPres = presentadas.filter(isClosed).length;
+  const huerfanos = closed.filter(l=>l.presento!=="Sí").length;
+  const agendasTot = lis.length;
+  const cierres = closed.length;
+  const agendadas = lis.filter(l=>l.presento==="Sí"||l.presento==="No").length;
+  // CASH desde PAGOS del tracker (fuente de verdad), no del valor de los leads
+  const firstP = pis.filter(esVenta);                       // Fee / 1ra Cuota / PIF
+  const cashDia1 = firstP.reduce((a,p)=>a+usd(p),0);
+  const cashSeg  = pis.filter(p=>!esVenta(p)).reduce((a,p)=>a+usd(p),0); // 2da/3er cuota...
+  const cashTotal = pis.reduce((a,p)=>a+usd(p),0);          // = real cobrado por el closer
+  const facturado = closed.reduce((a,l)=>a+valorOf(l),0);   // valor de programa de sus cierres
+  return {
+    agendasTot,
+    agendasPres: presentadas.length,
+    agendasCalifPres: califPres.length,
+    pctCalif: presentadas.length? califPres.length/presentadas.length:null,
+    cierreGeneral: agendasTot? cierres/agendasTot:null,
+    cierreEfectiva: califPres.length? cierresCalifPres/califPres.length:null,
+    showUp: agendadas? presentadas.length/agendadas:null,
+    cierresCalifPres, cierresPres, huerfanos,
+    aovDia1: firstP.length? cashDia1/firstP.length:0,
+    aovTrato: cierres? facturado/cierres:0,
+    uLlam: closed.filter(l=>l.situacion==="Adentro en llamada").length,
+    uSeg: closed.filter(l=>l.situacion==="Adentro en seguimiento").length,
+    uFee: closed.filter(l=>l.situacion==="Fee").length,
+    uOtro: Math.max(0, cierres - closed.filter(l=>["Adentro en llamada","Adentro en seguimiento","Fee"].includes(l.situacion)).length),
+    uTot: cierres,
+    agendadas,
+    ventasDia1: firstP.length,
+    cashDia1,
+    cashTrato: facturado,
+    cashSeg,
+    cashTotal
+  };
+}
+
+function setterKPIs(setter){
+  const sis=settersIn().filter(s=>s.setter===setter);
+  const lis=leadsIn().filter(l=>l.setter===setter);
+  const sum=(grp,k)=>sis.reduce((a,s)=>a+s[grp][k],0);
+  const convTotal=sum("conv","ads")+sum("conv","hist")+sum("conv","post")+sum("conv","fup");
+  const comTotal=sum("com","ads")+sum("com","hist")+sum("com","post")+sum("com","fup");
+  /* Faltaba sumar "ads", que es justo por donde entra casi todo: las llamadas
+     agendadas desde anuncios no contaban en el total del setter. */
+  const callTotal=sum("call","ads")+sum("call","hist")+sum("call","post")+sum("call","fup");
+  return {
+    convAds:sum("conv","ads"),convHist:sum("conv","hist"),convPost:sum("conv","post"),convFup:sum("conv","fup"),
+    comAds:sum("com","ads"),comHist:sum("com","hist"),comPost:sum("com","post"),comFup:sum("com","fup"),
+    callAds:sum("call","ads"),callHist:sum("call","hist"),callPost:sum("call","post"),callFup:sum("call","fup"),
+    conversaciones:convTotal, comentarios:comTotal, callsAgendadas:callTotal,
+    callsRealizadas: lis.filter(l=>l.presento==="Sí").length,
+    cierres: lis.filter(isClosed).length
+  };
+}
+
+/* ============================================================
+   FORMATTERS
+   ============================================================ */
+const fUSD = n => { const r=Math.round(n)||0; return (r<0?"-":"")+"$"+Math.abs(r).toLocaleString("en-US"); };
+const fPct = n => (n===null||n===undefined||isNaN(n)) ? "—"
+  : ((n>1? '<span style="color:#DC2626" title="Pasa de 100%: hay cierres fuera del universo del denominador">' : "<span>")
+     + (n*100).toFixed(1) + "%</span>");
+const fX = n => n.toFixed(2)+"x";
+// centavos cuando el monto es chico (CPC, CPM): $0,75 no es $1
+const fUSDc = n => (n===null||n===undefined||isNaN(n)) ? "—" : (Math.abs(n)<10 ? (n<0?"-":"")+"$"+Math.abs(n).toFixed(2) : fUSD(n));
+const chipClass = name => "chip chip-"+(name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+
+/* count-up */
+function countUp(el,target,fmt){
+  if(target===null||target===undefined||isNaN(target)){ el.innerHTML=fmt(null); return; }
+  const dur=600,start=performance.now();
+  function step(now){
+    const p=Math.min((now-start)/dur,1);
+    const e=1-Math.pow(1-p,3);
+    el.innerHTML=fmt(target*e);
+    if(p<1)requestAnimationFrame(step);else el.innerHTML=fmt(target);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ============================================================
+   RENDER — DASHBOARD
+   ============================================================ */
+function kpiCard(lbl,emoji,accent,valId){
+  return `<div class="kpi accent-${accent}"><div class="lbl">${emoji} ${lbl}</div><div class="val" id="${valId}">—</div></div>`;
+}
+function renderDashboard(){
+  const k=dashKPIs();
+  document.getElementById("kpiFin").innerHTML =
+    kpiCard("Cash Collected","💰","verde","k_cash")+
+    kpiCard("Revenue (cierres $)","📈","rosa","k_rev")+
+    kpiCard("% Cash/Revenue","🔗","info","k_cashrev")+
+    kpiCard("Gasto Ads","💸","morado","k_gasto")+
+    kpiCard("ROAS / ROAS Cash CC","🚀","info","k_roas");
+  document.getElementById("kpiOps").innerHTML =
+    kpiCard("Cierres","✅","verde","k_cierres")+
+    kpiCard("Shows","📞","info","k_shows")+
+    kpiCard("Close Rate efectiva","📊","rosa","k_close")+
+    kpiCard("AOV (1er pago)","💵","morado","k_aov");
+  document.getElementById("kpiFunnel").innerHTML =
+    kpiCard("Conversaciones (leads)","📥","rosa","k_leads")+
+    kpiCard("Calls Agendadas","📲","morado","k_callsag")+
+    kpiCard("Tasa agenda / calendario","📆","rosa","k_tasaag")+
+    kpiCard("Show up rate","🎯","verde","k_showup")+
+    kpiCard("% Calificadas","🔥","info","k_calif");
+  countUp(k_cash,k.cash,fUSD);
+  countUp(k_rev,k.revenue,fUSD);
+  countUp(k_cashrev,k.pctCashRev,fPct);
+  if(k.gasto){ countUp(k_gasto,k.gasto,fUSD); k_roas.textContent=fX(k.roas||0)+" / "+fX(k.roasCash||0); }
+  else { k_gasto.textContent="—"; k_roas.textContent="—"; } // sin gasto de ads cargado
+  countUp(k_cierres,k.cierres,n=>Math.round(n));
+  countUp(k_shows,k.shows,n=>Math.round(n));
+  countUp(k_close,k.closeRate,fPct);
+  countUp(k_aov,k.aov,fUSD);
+  countUp(k_leads,k.leadsTot,n=>Math.round(n));
+  countUp(k_callsag,k.callsAg,n=>Math.round(n));
+  countUp(k_tasaag,k.tasaAgendaCal,fPct);
+  countUp(k_showup,k.showUp,fPct);
+  countUp(k_calif,k.pctCalif,fPct);
+
+  // Aviso de datos: el proceso sale de leads y la plata sale de pagos. Si no coinciden, avisar.
+  (function(){
+    let box=document.getElementById("avisoDatos");
+    if(!box){ box=document.createElement("div"); box.id="avisoDatos";
+      box.style.cssText="margin:0 0 14px;padding:12px 16px;border-radius:12px;font-size:13.5px;line-height:1.5;display:none";
+      const host=document.getElementById("kpiFin"); if(host&&host.parentNode) host.parentNode.insertBefore(box,host); }
+    const dif=Math.abs(k.cierres-k.ventasCount), avisos=[];
+    if(dif>1) avisos.push("<b>"+k.cierres+"</b> cierres marcados en leads contra <b>"+k.ventasCount+"</b> ventas registradas en pagos. Alguien no está llenando: mira eso antes de creerle a cualquier otro número.");
+    if(k.huerfanos>0) avisos.push("<b>"+k.huerfanos+"</b> lead(s) cuentan como cerrados y no tienen la llamada marcada como presentada. Esos inflan las tasas y es lo que las hace pasar de 100%.");
+    if(avisos.length){ box.style.display="block"; box.style.background="#FEF3C7"; box.style.border="1px solid #FCD34D"; box.style.color="#78350F";
+      box.innerHTML="⚠️ "+avisos.join("<br>"); }
+    else box.style.display="none";
+  })();
+
+  // Top closers. El close rate es el EFECTIVO (cierres sobre calificadas
+  // presentadas), el mismo de arriba. Si acá se pusiera cierres sobre agendas,
+  // la tabla diría 10% al lado de un titular que dice 41% y nadie entiende cuál
+  // es. El cierre sobre agenda sigue estando en Métricas, con su nombre.
+  // Al lado va el denominador, porque un 88% sobre 19 llamadas y un 36% sobre
+  // 95 no se leen igual y la tabla sola no lo dice.
+  const rows = CLOSERS.map(c=>({c,k:closerKPIs(c)}))
+    .sort((a,b)=>b.k.cashTotal-a.k.cashTotal);
+  document.getElementById("tblTopClosers").innerHTML =
+    `<thead><tr><th>Closer</th><th class="num">Cierres</th><th class="num">Cash</th><th class="num" title="Llamadas presentadas y calificadas: es sobre estas que se calcula el close rate">Calif. pres.</th><th class="num">Close rate</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td><span class="${chipClass(r.c)}">${r.c}</span></td><td class="num">${r.k.uTot}</td><td class="num">${fUSD(r.k.cashTotal)}</td><td class="num">${r.k.agendasCalifPres}</td><td class="num" title="Cierres sobre llamadas presentadas y calificadas, igual que el close rate de arriba">${fPct(r.k.cierreEfectiva)}</td></tr>`).join("")+`</tbody>`;
+
+  // Top setters
+  const srows = SETTERS.map(s=>({s,k:setterKPIs(s)})).sort((a,b)=>b.k.callsAgendadas-a.k.callsAgendadas);
+  document.getElementById("tblTopSetters").innerHTML =
+    `<thead><tr><th>Setter</th><th class="num">Calls ag.</th><th class="num">Conversaciones</th><th class="num">Cierres atrib.</th></tr></thead><tbody>`+
+    srows.map(r=>`<tr><td><span class="${chipClass(r.s)}">${r.s}</span></td><td class="num">${r.k.callsAgendadas}</td><td class="num">${r.k.conversaciones}</td><td class="num">${r.k.cierres}</td></tr>`).join("")+`</tbody>`;
+
+  // Fuentes
+  // Leads por fuente: se cuentan los leads del período por el campo fuente, que
+  // es dato que ya está en la base. Antes esto sumaba las conversaciones que
+  // apuntan los setters, repartidas en Ads/Historias/Posts/Follow-ups, que no
+  // son las fuentes de este negocio: la tabla salía en cero para todo.
+  const fuentes={};
+  leadsIn().forEach(l=>{const f=l.fuente||"Sin registrar"; fuentes[f]=(fuentes[f]||0)+1;});
+  const fmax=Math.max(1,...Object.values(fuentes),1);
+  document.getElementById("tblFuentes").innerHTML =
+    `<thead><tr><th>Fuente</th><th class="num">Leads</th><th></th></tr></thead><tbody>`+
+    Object.entries(fuentes).sort((a,b)=>b[1]-a[1]).map(([f,n])=>
+      `<tr><td>${f}</td><td class="num">${n}</td><td><div class="bar-wrap"><div class="bar" style="width:${n/fmax*100}%"></div></div></td></tr>`).join("")+`</tbody>`;
+
+  renderCashChart();
+}
+
+function renderCashChart(){
+  // últimas 8 semanas de cash (todas las fechas, no filtrado por período)
+  const weeks=[];
+  const t=new Date(); t.setHours(0,0,0,0);
+  let ws=startOfWeek(t);
+  for(let i=7;i>=0;i--){
+    const s=new Date(ws);s.setDate(ws.getDate()-i*7);
+    const e=new Date(s);e.setDate(s.getDate()+6);
+    const sum=PAGOS.filter(p=>p.fecha>=iso(s)&&p.fecha<=iso(e)).reduce((a,p)=>a+usd(p),0);
+    weeks.push({lbl:(s.getMonth()+1)+"/"+s.getDate(),sum});
+  }
+  const max=Math.max(1,...weeks.map(w=>w.sum));
+  document.getElementById("chartCash").innerHTML = weeks.map(w=>
+    `<div class="b" style="height:${Math.max(4,w.sum/max*120)}px"><span>${w.sum?fUSD(w.sum):""}</span><small>${w.lbl}</small></div>`).join("");
+}
+
+
+/* ============================================================
+   GRÁFICOS DEL DASHBOARD
+   Los cuatro anillos, el embudo, el cash del año, el mensual y el ranking.
+   Toda la plata sale de PAGOS (fuente de verdad), el embudo sale de LEADS.
+   ============================================================ */
+function escH(s){return (""+(s==null?"":s)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+const DON_KINDS=["closers","programa","fuente","concepto"];
+const DON_LABEL={closers:"Cash por closer",programa:"Cash por programa",fuente:"Cash por fuente",concepto:"Cash por concepto"};
+const DON_PAL=["#007AFF","#9A3412","#479FFF","#5FB49C","#4C6EF5","#B197FC","#E0C341","#8D99AE"];
+const DC_PAL=["#007AFF","#0062CC","#9A3412","#479FFF","#FED7AA","#E0C341","#5FB49C","#2E7D6F",
+              "#4C6EF5","#1E3A8A","#B197FC","#6D28D9","#8D99AE","#4B5563","#111827","#9CA3AF"];
+let DCOL={};
+try{ DCOL=JSON.parse(localStorage.getItem("donutColores")||"{}")||{}; }catch(e){ DCOL={}; }
+let DON_RANGO="periodo";   // periodo | mes | 3meses | anio
+
+/* ---- cruce pago → fuente del lead (por nombre, como el cruce de finanzas) ---- */
+let LEAD_FUENTE=null;
+function buildLeadFuente(){
+  LEAD_FUENTE=new Map();
+  LEADS.forEach(l=>{
+    const f=(l.fuente||"").trim(); if(!f)return;
+    const n=normName(l.nombre); if(!n)return;
+    if(!LEAD_FUENTE.has(n))LEAD_FUENTE.set(n,f);
+    const w=n.split(" ");
+    if(w.length>=2){const k=w[0]+" "+w[1]; if(!LEAD_FUENTE.has(k))LEAD_FUENTE.set(k,f);}
+  });
+}
+function fuenteDePago(p){
+  if(!LEAD_FUENTE)buildLeadFuente();
+  const n=normName(p.cliente); if(!n)return "Sin registro";
+  if(LEAD_FUENTE.has(n))return LEAD_FUENTE.get(n);
+  const w=n.split(" ");
+  if(w.length>=2&&LEAD_FUENTE.has(w[0]+" "+w[1]))return LEAD_FUENTE.get(w[0]+" "+w[1]);
+  return "Sin registro";
+}
+
+/* ---- rango de los anillos ---- */
+function graRango(){
+  const t=new Date(); t.setHours(0,0,0,0);
+  const y=t.getFullYear(), m=t.getMonth();
+  if(DON_RANGO==="mes")   return {desde:iso(new Date(y,m,1)),   hasta:iso(new Date(y,m+1,0)), lbl:MESES_ES[m]+" "+y};
+  if(DON_RANGO==="3meses")return {desde:iso(new Date(y,m-2,1)), hasta:iso(new Date(y,m+1,0)), lbl:"últimos 3 meses"};
+  if(DON_RANGO==="anio")  return {desde:iso(new Date(y,0,1)),   hasta:iso(new Date(y,11,31)), lbl:String(y)};
+  return {desde:STATE.desde,hasta:STATE.hasta,lbl:(STATE.preset||"período").toLowerCase()};
+}
+function graPagos(){ const r=graRango(); return PAGOS.filter(p=>p.fecha>=r.desde&&p.fecha<=r.hasta); }
+
+function donClave(kind,p){
+  if(kind==="closers") return (p.closer||"").trim()||"Sin closer";
+  if(kind==="programa")return (p.producto||"").trim()||"Sin programa";
+  if(kind==="concepto")return (p.concepto||"").trim()||"Sin concepto";
+  return fuenteDePago(p);
+}
+function donData(kind,rows){
+  const acc={};
+  rows.forEach(p=>{const k=donClave(kind,p); acc[k]=(acc[k]||0)+usd(p);});
+  return Object.keys(acc).map(k=>({n:k,v:acc[k]})).filter(d=>d.v>0).sort((a,b)=>b.v-a.v);
+}
+function donColor(kind,nombre,i){
+  const m=DCOL[kind]||{};
+  if(m[nombre])return m[nombre];
+  if(nombre==="Otros"||nombre.indexOf("Sin ")===0)return "#C7C7CC";
+  return DON_PAL[i%DON_PAL.length];
+}
+function donHover(c){
+  const box=c.closest(".don-b"); if(!box)return;
+  const v=box.querySelector(".dn-v"), l=box.querySelector(".dn-l");
+  if(v)v.textContent=fUSD(+c.dataset.v);
+  if(l)l.textContent=c.dataset.n+" · "+c.dataset.p+"%";
+}
+function donRestore(svg){
+  const box=svg.closest(".don-b"); if(!box)return;
+  const v=box.querySelector(".dn-v"), l=box.querySelector(".dn-l");
+  if(v)v.textContent=v.dataset.def;
+  if(l)l.textContent=l.dataset.def;
+}
+function renderDonut(kind){
+  const el=document.getElementById("don-"+kind); if(!el)return;
+  const rows=graPagos(), rango=graRango();
+  const data=donData(kind,rows);
+  if(!data.length){
+    el.innerHTML='<div class="dn-vacio"><svg viewBox="0 0 160 160" style="width:96px;height:96px;opacity:.3"><circle cx="80" cy="80" r="60" fill="none" stroke="#C7C7CC" stroke-width="23" stroke-dasharray="6 8"/></svg>'+
+      (PAGOS.length?"Sin pagos en este rango · prueba con «3 meses» o «Año»":"Todavía no hay pagos registrados")+'</div>';
+    return;
+  }
+  const shown=data.slice(0,5);
+  const otros=data.slice(5).reduce((s,d)=>s+d.v,0);
+  if(otros>0)shown.push({n:"Otros",v:otros});
+  const total=shown.reduce((s,d)=>s+d.v,0);
+  const R=60,SW=23,C=2*Math.PI*R;
+  let off=0;
+  let svg='<svg class="dsvg" onmouseleave="donRestore(this)" viewBox="0 0 160 160" style="width:180px;height:180px;transform:rotate(-90deg)">';
+  shown.forEach((d,i)=>{
+    const len=d.v/total*C;
+    svg+='<circle class="dseg" data-n="'+escH(d.n)+'" data-v="'+d.v+'" data-p="'+(d.v/total*100).toFixed(0)+
+         '" onmouseenter="donHover(this)" cx="80" cy="80" r="'+R+'" fill="none" stroke="'+donColor(kind,d.n,i)+
+         '" stroke-width="'+SW+'" stroke-dasharray="'+Math.max(len-2.5,0.5)+' '+C+'" stroke-dashoffset="'+(-off)+'"/>';
+    off+=len;
+  });
+  svg+='</svg>';
+  const centro='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">'+
+    '<div class="dn-v" data-def="'+fUSD(total)+'" style="font-size:20px;font-weight:750;font-variant-numeric:tabular-nums">'+fUSD(total)+'</div>'+
+    '<div class="dn-l" data-def="'+escH(rango.lbl)+'" style="font-size:11.5px;color:var(--texto-2);max-width:120px;text-align:center">'+escH(rango.lbl)+'</div></div>';
+  let leg='<div class="dn-leg">';
+  shown.forEach((d,i)=>{
+    leg+='<div class="ln"><span class="dn-dot" data-n="'+escH(d.n)+'" style="background:'+donColor(kind,d.n,i)+'"></span>'+
+         '<span class="dn-nm">'+escH(d.n)+'</span><b>'+fUSD(d.v)+'</b><span class="dn-pct">'+Math.round(d.v/total*100)+'%</span></div>';
+  });
+  leg+='</div>';
+  el.innerHTML='<div class="dn-row"><div class="dn-fig">'+svg+centro+'</div>'+leg+'</div>';
+}
+function renderDonuts(){ DON_KINDS.forEach(renderDonut); }
+
+/* ---- colores de los anillos ---- */
+function dcGuardar(){
+  try{localStorage.setItem("donutColores",JSON.stringify(DCOL));}catch(e){}
+  CONFIG.donutColores=DCOL;
+  const sv=document.querySelector(".dc-sv"); if(sv)sv.textContent="guardado ✓";
+  persistConfig();
+}
+function dcCerrar(){
+  const p=document.getElementById("dc-pop"); if(p)p.remove();
+  document.querySelectorAll(".dc-btn.on").forEach(b=>b.classList.remove("on"));
+  document.removeEventListener("mousedown",dcFuera,true);
+}
+function dcFuera(e){ const p=document.getElementById("dc-pop"); if(p&&!p.contains(e.target)&&!e.target.closest(".dc-btn"))dcCerrar(); }
+function dcOpen(kind,btn){
+  const abierto=document.getElementById("dc-pop");
+  const mismo=abierto&&abierto.dataset.kind===kind;
+  dcCerrar(); if(mismo)return;
+  btn.classList.add("on");
+  const data=donData(kind,graPagos());
+  const nombres=data.slice(0,5).map(d=>d.n);
+  if(data.length>5)nombres.push("Otros");
+  Object.keys(DCOL[kind]||{}).forEach(n=>{ if(nombres.indexOf(n)<0)nombres.push(n); });
+  const p=document.createElement("div");
+  p.className="dc-pop"; p.id="dc-pop"; p.dataset.kind=kind;
+  let h='<h4>Colores · '+DON_LABEL[kind]+'</h4><div class="hint">Toca la muestra y elige un color. Queda fijo aunque cambie el orden o el período.</div>';
+  if(!nombres.length)h+='<div class="hint">Sin datos en este rango todavía.</div>';
+  nombres.forEach((n,i)=>{
+    const actual=((DCOL[kind]||{})[n]||donColor(kind,n,i)).toLowerCase();
+    h+='<div class="dc-it" data-n="'+escH(n)+'"><div class="dc-row"><button class="dc-sw" style="background:'+actual+'" onclick="dcTog(this)"></button><span>'+escH(n)+'</span></div>'+
+       '<div class="dc-pal" hidden>'+DC_PAL.map(c=>'<button class="dc-c'+(c.toLowerCase()===actual?" on":"")+'" style="background:'+c+'" data-c="'+c+'" onclick="dcPick(\''+kind+'\',this)"></button>').join("")+'</div></div>';
+  });
+  h+='<div class="dc-ft"><button onclick="dcReset(\''+kind+'\')">Restablecer</button><span class="dc-sv" style="font-size:11px;color:var(--texto-2)"></span></div>';
+  p.innerHTML=h;
+  document.body.appendChild(p);
+  const r=btn.getBoundingClientRect(), w=p.offsetWidth, hh=p.offsetHeight;
+  let left=Math.max(10,Math.min(window.innerWidth-w-10,r.left-w+r.width));
+  let top=r.bottom+8; if(top+hh>window.innerHeight-10)top=Math.max(10,r.top-hh-8);
+  p.style.left=left+"px"; p.style.top=top+"px";
+  setTimeout(()=>document.addEventListener("mousedown",dcFuera,true),0);
+}
+function dcTog(btn){
+  const it=btn.closest(".dc-it"), pal=it.querySelector(".dc-pal"), abrir=pal.hidden;
+  const p=document.getElementById("dc-pop");
+  p.querySelectorAll(".dc-pal").forEach(x=>x.hidden=true);
+  if(abrir)pal.hidden=false;
+}
+function dcPick(kind,btn){
+  const it=btn.closest(".dc-it"), n=it.dataset.n, hex=btn.dataset.c;
+  DCOL[kind]=DCOL[kind]||{}; DCOL[kind][n]=hex;
+  it.querySelectorAll(".dc-c").forEach(x=>x.classList.toggle("on",x===btn));
+  it.querySelector(".dc-sw").style.background=hex;
+  it.querySelector(".dc-pal").hidden=true;
+  renderDonut(kind); dcGuardar();
+}
+function dcReset(kind){ DCOL[kind]={}; renderDonut(kind); dcGuardar(); dcCerrar(); }
+
+/* ---- chips de rango ---- */
+const GRA_CHIPS=[["periodo","Período del tablero"],["mes","Este mes"],["3meses","3 meses"],["anio","Año"]];
+function setGraRango(r){ DON_RANGO=r; renderGraficos(); }
+function renderGraChips(){
+  const el=document.getElementById("grChips"); if(!el)return;
+  el.innerHTML=GRA_CHIPS.map(([k,l])=>'<button class="gr-chip'+(DON_RANGO===k?" on":"")+'" onclick="setGraRango(\''+k+'\')">'+l+'</button>').join("");
+}
+
+/* ---- embudo comercial ---- */
+function renderFunnel(){
+  const el=document.getElementById("funnelViz"); if(!el)return;
+  const r=graRango();
+  const lis=LEADS.filter(l=>l.fecha>=r.desde&&l.fecha<=r.hasta);
+  const sis=SETTER_INPUTS.filter(s=>s.fecha>=r.desde&&s.fecha<=r.hasta);
+  const conv=sis.reduce((a,s)=>a+s.conv.ads+s.conv.hist+s.conv.post+s.conv.fup,0);
+  const agendas=lis.length;
+  const pres=lis.filter(l=>l.presento==="Sí").length;
+  const califL=lis.filter(l=>l.presento==="Sí"&&l.califica==="Sí");
+  const calif=califL.length;
+  // El cierre solo entra si está en el mismo universo que el paso de arriba, si no el % se pasa de 100.
+  const cierres=califL.filter(isClosed).length;
+  const huerfanos=lis.filter(isClosed).length-cierres;
+  const pasos=[["Conversaciones",conv],["Agendas",agendas],["Presentadas",pres],["Calificadas presentadas",calif],["Cierres",cierres]];
+  const pill=document.getElementById("pillEmbudo"); if(pill)pill.textContent=r.lbl;
+  const max=Math.max(1,...pasos.map(p=>p[1]));
+  el.innerHTML=pasos.map((p,i)=>{
+    const prev=i>0?pasos[i-1][1]:0;
+    const pct=i>0?(prev?Math.round(p[1]/prev*100)+"%":"—"):"";
+    return '<div class="fn-step"><div class="fn-lbl">'+p[0]+'</div><div class="fn-bar"><div class="fn-fill" style="width:'+(p[1]/max*100)+'%"></div><div class="fn-n">'+p[1].toLocaleString("en-US")+'</div></div><div class="fn-pct">'+pct+'</div></div>';
+  }).join("")+'<div style="font-size:11.5px;color:var(--texto-2);padding:2px 0 10px">Cada porcentaje es contra el paso de arriba.</div>'+
+    (huerfanos>0?'<div style="font-size:11.5px;color:#b23b3b;padding:0 0 10px">'+huerfanos+' cierre'+(huerfanos>1?'s':'')+' sin llamada presentada o sin calificar. No entran al embudo hasta que el closer complete esos dos campos.</div>':'');
+}
+
+/* ---- cash del año, mensual y ranking ---- */
+function mesesDelAnio(){
+  const y=new Date().getFullYear();
+  const out=[];
+  for(let m=0;m<12;m++){
+    const d=iso(new Date(y,m,1)), h=iso(new Date(y,m+1,0));
+    const ps=PAGOS.filter(p=>p.fecha>=d&&p.fecha<=h);
+    const ventas=ps.filter(esVenta);
+    out.push({m,lbl:MESES_ES[m].slice(0,3),cash:ps.reduce((a,p)=>a+usd(p),0),pagos:ps.length,
+              ventas:ventas.length,cashVentas:ventas.reduce((a,p)=>a+usd(p),0)});
+  }
+  return out;
+}
+function renderAnio(){
+  const y=new Date().getFullYear(), hoyM=new Date().getMonth();
+  const ms=mesesDelAnio();
+  const total=ms.reduce((a,x)=>a+x.cash,0);
+  const pagos=ms.reduce((a,x)=>a+x.pagos,0);
+  const ventas=ms.reduce((a,x)=>a+x.ventas,0);
+  const cashV=ms.reduce((a,x)=>a+x.cashVentas,0);
+  const mejor=ms.reduce((b,x)=>x.cash>b.cash?x:b,ms[0]);
+  const set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
+  set("pillAnio",String(y));
+  set("anioCash",fUSD(total));
+  set("anioSub",total?("acumulado de enero a "+MESES_ES[hoyM]):"todavía no entró plata este año");
+  set("anioPagos",pagos.toLocaleString("en-US"));
+  set("anioTicket",ventas?fUSD(cashV/ventas):"—");
+  set("anioMejor",mejor&&mejor.cash?mejor.lbl.charAt(0).toUpperCase()+mejor.lbl.slice(1):"—");
+  const max=Math.max(1,...ms.map(x=>x.cash));
+  const sp=document.getElementById("anioSpark");
+  if(sp)sp.innerHTML=ms.map(x=>'<div class="sb'+(x.cash?"":" off")+'" style="height:'+Math.max(3,x.cash/max*54)+'px" title="'+x.lbl+": "+fUSD(x.cash)+'"><small>'+x.lbl.charAt(0).toUpperCase()+'</small></div>').join("");
+  // tabla mensual
+  const t=document.getElementById("tblMensual");
+  if(t){
+    const vis=ms.filter(x=>x.m<=hoyM);
+    t.innerHTML='<thead><tr><th>Mes</th><th class="num">Ventas</th><th class="num">Cash</th><th class="num">Ticket prom.</th><th class="num">vs mes anterior</th></tr></thead><tbody>'+
+      vis.map((x,i)=>{
+        const prev=i>0?vis[i-1].cash:0;
+        const dif=prev?((x.cash-prev)/prev*100):null;
+        const col=dif===null?"var(--texto-2)":(dif>=0?"#2E7D6F":"#b23b3b");
+        return '<tr><td>'+x.lbl.charAt(0).toUpperCase()+x.lbl.slice(1)+(x.m===hoyM?' <span class="chip">en curso</span>':'')+'</td>'+
+          '<td class="num">'+x.ventas+'</td><td class="num">'+(x.cash?fUSD(x.cash):"—")+'</td>'+
+          '<td class="num">'+(x.ventas?fUSD(x.cashVentas/x.ventas):"—")+'</td>'+
+          '<td class="num" style="color:'+col+'">'+(dif===null?"—":(dif>=0?"+":"")+Math.round(dif)+"%")+'</td></tr>';
+      }).join("")+
+      '<tr class="tot-row"><td>Total</td><td class="num">'+ventas+'</td><td class="num">'+fUSD(total)+'</td><td class="num">'+(ventas?fUSD(cashV/ventas):"—")+'</td><td class="num">—</td></tr></tbody>';
+  }
+  // ranking de closers
+  const y0=iso(new Date(y,0,1)), y1=iso(new Date(y,11,31));
+  const acc={};
+  PAGOS.filter(p=>p.fecha>=y0&&p.fecha<=y1).forEach(p=>{const c=(p.closer||"").trim()||"Sin closer"; acc[c]=(acc[c]||0)+usd(p);});
+  const rank=Object.keys(acc).map(c=>({c,v:acc[c]})).sort((a,b)=>b.v-a.v);
+  const tot=rank.reduce((a,x)=>a+x.v,0)||1;
+  const pod=document.getElementById("clPodio");
+  if(pod)pod.innerHTML=rank.slice(0,3).map((x,i)=>'<div class="pod"><div class="pos">'+["\U0001F947","\U0001F948","\U0001F949"][i]+'</div><div class="nm">'+escH(x.c)+'</div><div class="cs">'+fUSD(x.v)+'</div></div>').join("")||'<div style="color:var(--texto-2);font-size:12.5px;grid-column:1/-1">Todavía no hay pagos este año.</div>';
+  const tr=document.getElementById("tblRanking");
+  if(tr)tr.innerHTML='<thead><tr><th>#</th><th>Closer</th><th class="num">Cash del año</th><th class="num">Participación</th></tr></thead><tbody>'+
+    (rank.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+escH(x.c)+inactivoTag(x.c)+'</td><td class="num">'+fUSD(x.v)+'</td><td class="num">'+Math.round(x.v/tot*100)+'%</td></tr>').join("")||'<tr><td colspan="4" style="color:var(--texto-2)">Sin datos</td></tr>')+'</tbody>';
+}
+
+function renderGraficos(){
+  renderGraChips();
+  renderDonuts();
+  renderFunnel();
+  renderAnio();
+}
+
+/* ============================================================
+   RENDER — LEADERBOARDS (17 KPIs)
+   ============================================================ */
+// agg: "sum" = suma horizontal (counts y cash) | "avg" = promedio del equipo (AOV y ratios)
+const LB_DEFS=[
+  ["Agendas Totales","agendasTot",n=>n,"sum"],
+  ["Agendas Presentadas","agendasPres",n=>n,"sum"],
+  ["Agendas Calif. Presentadas","agendasCalifPres",n=>n,"sum"],
+  ["% Agendas Calificadas","pctCalif",fPct,"pool",["agendasCalifPres","agendasPres"]],
+  ["Tasa Cierre General","cierreGeneral",fPct,"pool",["uTot","agendasTot"]],
+  ["Tasa Cierre Efectiva","cierreEfectiva",fPct,"pool",["cierresCalifPres","agendasCalifPres"]],
+  ["Show Up Rate","showUp",fPct,"pool",["agendasPres","agendadas"]],
+  ["AOV (Día 1)","aovDia1",fUSD,"pool",["cashDia1","ventasDia1"]],
+  ["AOV (Trato Cerrado)","aovTrato",fUSD,"pool",["cashTrato","uTot"]],
+  ["Unid. Cerradas Llamada","uLlam",n=>n,"sum"],
+  ["Unid. Cerradas Seguimiento","uSeg",n=>n,"sum"],
+  ["Unid. Cerradas Fee","uFee",n=>n,"sum"],
+  ["Unid. Cerradas Otro/Pago","uOtro",n=>n,"sum"],
+  ["Unid. Cerradas Totales","uTot",n=>n,"sum"],
+  ["Cash Collected (Día 1)","cashDia1",fUSD,"sum"],
+  ["Cash Collected Trato Cerrado","cashTrato",fUSD,"sum"],
+  ["Cash Collected (Seguimiento)","cashSeg",fUSD,"sum"],
+  ["Cash Collected Total","cashTotal",fUSD,"sum"],
+];
+const LB_MINS={agendasTot:80,agendasPres:50,uTot:12,cashTotal:15000}; // mínimos esperados editables
+function renderLeaderboard(){
+  const data={}; CLOSERS.forEach(c=>data[c]=closerKPIs(c));
+  const mins = Object.assign({}, LB_MINS, CONFIG.lbMins||{});
+  const lblEquipo = '<th class="num">Equipo</th><th class="num">Mín. esperado</th>';
+  let html=`<thead><tr><th>KPI</th>`+CLOSERS.map(c=>`<th class="num"><span class="${chipClass(c)}">${c}</span></th>`).join("")+lblEquipo+`</tr></thead><tbody>`;
+  LB_DEFS.forEach(([lbl,key,fmt,agg,extra])=>{
+    const vals=CLOSERS.map(c=>data[c][key]);
+    let team;
+    if(agg==="avg") team = vals.reduce((a,b)=>a+b,0)/vals.length;
+    else if(agg==="avgnz"){ const nz=vals.filter(v=>v>0); team = nz.length? nz.reduce((a,b)=>a+b,0)/nz.length : 0; }
+    else if(agg==="avgact"){ const act=CLOSERS.filter(c=>(data[c][extra]||0)>0); team = act.length? act.reduce((a,c)=>a+data[c][key],0)/act.length : 0; } // promedio solo de closers con actividad
+    else if(agg==="pool"){ const num=CLOSERS.reduce((a,c)=>a+(data[c][extra[0]]||0),0), den=CLOSERS.reduce((a,c)=>a+(data[c][extra[1]]||0),0); team = den? num/den : null; } // ratio agrupado: suma numeradores ÷ suma denominadores
+    else team = vals.reduce((a,b)=>a+b,0);
+    const min = mins[key];
+    html+=`<tr><td>${lbl}</td>`+vals.map(v=>`<td class="num">${fmt(v)}</td>`).join("")+
+      `<td class="num"><b>${fmt(team)}</b></td>`+
+      `<td class="num">${min!==undefined? fmt(min):"—"}</td></tr>`;
+  });
+  html+=`</tbody>`;
+  document.getElementById("tblLeaderboard").innerHTML=html;
+}
+
+/* ============================================================
+   RENDER — CLOSERS
+   ============================================================ */
+/* ---- Closers: tarjetas, filtros y tabla ----
+   Dos filtros independientes, closer y setter, que valen en las cuatro
+   combinaciones. El resumen de lo que queda filtrado va en círculos arriba de
+   la tabla, porque antes había que contar filas a mano para saber cómo le fue
+   a una dupla. */
+let VER_INACTIVOS = false;
+try { VER_INACTIVOS = localStorage.getItem("crmVerInactivos")==="1"; } catch(e){}
+let F_CLOSER = "", F_SETTER = "";
+try { F_CLOSER = localStorage.getItem("crmFCloser")||""; F_SETTER = localStorage.getItem("crmFSetter")||""; } catch(e){}
+
+function closersVisibles(){ return VER_INACTIVOS ? CLOSERS : CLOSERS.filter(c=>!INACTIVOS.has(c)); }
+function settersVisibles(){ return VER_INACTIVOS ? SETTERS : SETTERS.filter(x=>!INACTIVOS.has(x)); }
+
+function renderClosers(){
+  const lista = closersVisibles();
+  document.getElementById("closerCards").innerHTML = lista.map(c=>{
+    const k=closerKPIs(c);
+    return `<div class="kpi accent-rosa"><div class="lbl"><span class="${chipClass(c)}">${c}</span>${inactivoTag(c)}</div>
+      <div class="val">${fUSD(k.cashTotal)}</div>
+      <div class="sub">${k.uTot} cierres · ${k.agendasTot} agendas · ${fPct(k.cierreGeneral)} cierre</div></div>`;
+  }).join("") + `<div class="kpi" style="display:flex;align-items:center;justify-content:center">
+      <button class="gr-chip${VER_INACTIVOS?" on":""}" onclick="toggleVerInactivos()">${VER_INACTIVOS?"Ocultar":"Ver"} los que ya no están<b>${CLOSERS.filter(c=>INACTIVOS.has(c)).length}</b></button></div>`;
+  pintarFiltrosCloser();
+  renderCloserLeads();
+}
+function toggleVerInactivos(){
+  VER_INACTIVOS=!VER_INACTIVOS;
+  try{ localStorage.setItem("crmVerInactivos",VER_INACTIVOS?"1":"0"); }catch(e){}
+  if(!VER_INACTIVOS){
+    if(F_CLOSER && INACTIVOS.has(F_CLOSER)) F_CLOSER="";
+    if(F_SETTER && INACTIVOS.has(F_SETTER)) F_SETTER="";
+  }
+  renderClosers();
+}
+/* El número de cada chip es cuántos leads quedarían con ese chip puesto y el
+   otro filtro como está, no el total: si contara el total, el chip diría 150
+   mientras la tabla enseña 12. */
+function cuantosCloser(campo,valor){
+  return leadsIn().filter(l=>{
+    const c = campo==="closer"?valor:F_CLOSER, st = campo==="setter"?valor:F_SETTER;
+    if(c && l.closer!==c) return false;
+    if(st==="__sin__") return !l.setter;
+    if(st && l.setter!==st) return false;
+    return true;
+  }).length;
+}
+function pintarFiltrosCloser(){
+  const chip=(campo,val,txt)=>`<button class="gr-chip${(campo==="closer"?F_CLOSER:F_SETTER)===val?" on":""}" data-fc="${campo}" data-v="${escH(val)}">${escH(txt)}<b>${cuantosCloser(campo,val)}</b></button>`;
+  const fc=document.getElementById("fcCloser"), fs=document.getElementById("fcSetter");
+  if(!fc||!fs) return;
+  fc.innerHTML=`<span class="et">Closer</span>`+chip("closer","","Todas")+closersVisibles().map(c=>chip("closer",c,c)).join("");
+  const sets=settersVisibles();
+  const haySin=leadsIn().some(l=>!l.setter);
+  fs.innerHTML=`<span class="et">Setter</span>`+chip("setter","","Todos")+sets.map(x=>chip("setter",x,x)).join("")
+    +(haySin?chip("setter","__sin__","Sin setter"):"");
+  document.querySelectorAll("#closerFiltros [data-fc]").forEach(b=>{
+    b.onclick=()=>{
+      const campo=b.dataset.fc, v=b.dataset.v;
+      if(campo==="closer") F_CLOSER = (F_CLOSER===v?"":v); else F_SETTER = (F_SETTER===v?"":v);
+      try{ localStorage.setItem("crmFCloser",F_CLOSER); localStorage.setItem("crmFSetter",F_SETTER); }catch(e){}
+      pintarFiltrosCloser(); renderCloserLeads();
+    };
+  });
+}
+function situColor(s){
+  if(CLOSED.includes(s))return"chip-ok";
+  if(["No cerró","Canceló","No agendó"].includes(s))return"chip-no";
+  return"";
+}
+/* ---- fila/encabezado completos del modelo CRM Agendas (compartido) ---- */
+function leadHeaderHTML(){
+  return `<thead><tr>
+    <th></th><th>Nombre</th><th>Perfil</th><th>Fecha agenda</th><th>Fecha llamada</th>
+    <th>Setter</th><th>Closer</th><th>Fuente</th><th>Estrategia</th><th>Medio agenda</th>
+    <th>Calificado</th><th>Contexto setter (pre call)</th><th>Pre-call</th><th>Presentó</th><th>Situación</th>
+    <th>Programa</th><th>Contexto closer (post call)</th><th>Link llamada</th><th class="num">Cash Día 1</th>
+    <th class="num">Cash trato</th><th>Fecha pago</th><th class="num">Restante</th><th>Mes</th><th>Semana</th><th>Cierre</th>
+  </tr></thead>`;
+}
+function ctxCell(t){ t=t||""; if(!t) return '<td>—</td>'; const s=t.length>48?t.slice(0,48)+"…":t; return `<td class="ctx" onclick="showText(decodeURIComponent('${encodeURIComponent(t)}'))" title="Clic para leer completo">${s} 🔎</td>`; }
+function leadRowHTML(l){
+  const ig=l.instagram?`<a href="${l.instagram}" target="_blank" rel="noopener">perfil ↗</a>`:'—';
+  const lk=(l.linkLlamada?`<a href="${l.linkLlamada}" target="_blank" rel="noopener">Fathom ↗</a>`:'—')
+    +(l.notasLlamada?` <button class="icon-btn" title="Notas post llamada" onclick="verNotasLead('${l._id}')">📝</button>`:'');
+  const f=l.fechaLlamada||l.fechaAgenda||l.fecha;
+  return `<tr>
+    <td class="act"><button class="icon-btn" title="Editar" onclick="editLead('${l._id}')">✏️</button></td>
+    <td>${l.nombre||'—'}</td><td>${ig}</td><td>${l.fechaAgenda||'—'}</td><td>${l.fechaLlamada||'—'}</td>
+    <td><span class="${chipClass(l.setter)}">${l.setter||'—'}</span></td>
+    <td><span class="${chipClass(l.closer)}">${l.closer||'—'}</span></td>
+    <td>${l.fuente||'—'}</td><td>${l.estrategia||'—'}</td><td>${l.medioAgenda||'—'}</td>
+    <td>${l.calificado||'—'}</td>${ctxCell(l.contextoSetter)}
+    <td>${l.preCall||'—'}</td>
+    <td><span class="chip ${l.presento==='Sí'?'chip-ok':l.presento==='No'?'chip-no':''}">${l.presento||'—'}</span></td>
+    <td><span class="chip ${situColor(l.situacion)}">${l.situacion||'—'}</span>${pagoFinanzas(l)?' <span class="chip chip-ok" title="Aparece pagando en el tracker financiero">💰 pagó</span>':''}</td>
+    <td>${l.programa||'—'}</td>${ctxCell(l.contextoCloser)}<td>${lk}</td>
+    <td class="num">${l.cashD1?fUSD(l.cashD1):'—'}</td>
+    <td class="num">${l.cashTrato?fUSD(l.cashTrato):'—'}</td>
+    <td>${l.fechaPago||'—'}</td><td class="num">${l.montoRestante?fUSD(l.montoRestante):'—'}</td>
+    <td>${mesDe(f)}</td><td>${semanaDe(f)}</td>
+    <td><span class="chip ${isClosed(l)?'chip-ok':''}">${isClosed(l)?'Sí':'No'}</span></td>
+  </tr>`;
+}
+const leadDateKey=l=>l.fechaLlamada||l.fechaAgenda||l.fecha||"";
+function renderCloserLeads(){
+  const lis=leadsIn().filter(l=>{
+    if(F_CLOSER && l.closer!==F_CLOSER) return false;
+    if(F_SETTER==="__sin__") return !l.setter;
+    if(F_SETTER && l.setter!==F_SETTER) return false;
+    return true;
+  }).sort((a,b)=>leadDateKey(b).localeCompare(leadDateKey(a)));
+  const quien = F_CLOSER && F_SETTER ? (F_CLOSER+" con "+(F_SETTER==="__sin__"?"leads sin setter":F_SETTER))
+    : F_CLOSER ? F_CLOSER
+    : F_SETTER ? (F_SETTER==="__sin__"?"leads sin setter":F_SETTER)
+    : "nadie";
+  const res=document.getElementById("closerFiltroResumen");
+  if(res){
+    const pres=lis.filter(l=>l.presento==="Sí").length;
+    const cie=lis.filter(isClosed).length;
+    const cash=lis.reduce((a,l)=>a+(+l.cashD1||0),0);
+    const circ=(cls,val,lbl,sub)=>`<div class="rc ${cls}"><div class="ro">${val}</div><div class="rl">${lbl}</div>${sub?`<div class="rs">${sub}</div>`:""}</div>`;
+    res.innerHTML = lis.length
+      ? circ("",lis.length,"Leads","")
+        +circ("mid",pres,"Presentadas",lis.length?fPct(pres/lis.length)+" de los leads":"")
+        +circ("ok",cie,"Cierres",pres?fPct(cie/pres)+" de las presentadas":"")
+        +circ("cash",fUSD(cash),"Cobrado en llamada","")
+      : "";
+  }
+  document.getElementById("tblCloserLeads").innerHTML=
+    leadHeaderHTML()+"<tbody>"+(lis.length?lis.map(leadRowHTML).join("")
+      :`<tr><td colspan="25" class="placeholder">Sin leads de ${quien} en este período</td></tr>`)+"</tbody>";
+}
+
+/* ============================================================
+   RENDER — CRM AGENDAS (todos los leads, cronológico por fecha de llamada)
+   ============================================================ */
+function renderAgendas(){
+  const lis=leadsIn().slice().sort((a,b)=>leadDateKey(b).localeCompare(leadDateKey(a)));
+  document.getElementById("agendasCount").textContent=lis.length+" leads";
+  document.getElementById("tblAgendas").innerHTML=
+    leadHeaderHTML()+"<tbody>"+(lis.length?lis.map(leadRowHTML).join("")
+      :`<tr><td colspan="25" class="placeholder">Sin leads en este período</td></tr>`)+"</tbody>";
+}
+
+/* ============================================================
+   RENDER — SETTERS
+   ============================================================ */
+function renderSetters(){
+  document.getElementById("setterCards").innerHTML = SETTERS.map(s=>{
+    const k=setterKPIs(s);
+    return `<div class="kpi accent-verde"><div class="lbl"><span class="${chipClass(s)}">${s}</span>${inactivoTag(s)}</div>
+      <div class="val">${k.conversaciones} conv.</div>
+      <div class="sub">${k.comentarios} calendarios · ${k.callsAgendadas} calls agendadas · ${k.cierres} cierres atrib.</div></div>`;
+  }).join("");
+  const pick=document.getElementById("setterPick");
+  pick.innerHTML=SETTERS.map(s=>`<option value="${s}">${inactivoTxt(s)}</option>`).join("");
+  if(!pick.dataset.init){pick.dataset.init=1;pick.onchange=()=>renderSetterInputs(pick.value);}
+  renderSetterInputs(pick.value||SETTERS[0]);
+}
+function renderSetterInputs(setter){
+  const sis=settersIn().filter(s=>s.setter===setter);
+  const cell=v=>`<td class="num">${v||"·"}</td>`;
+  document.getElementById("tblSetterInputs").innerHTML=
+    `<thead>
+      <tr>
+        <th rowspan="2"></th>
+        <th rowspan="2">Fecha</th>
+        <th colspan="4" style="text-align:center;background:#fff7ed">💬 Conversaciones</th>
+        <th colspan="4" style="text-align:center;background:#fff1e6">📅 Calendarios enviados</th>
+        <th colspan="4" style="text-align:center;background:#eef6ef">📅 Llamadas agendadas</th>
+        <th rowspan="2" class="num">Total conv.</th>
+      </tr>
+      <tr>
+        <th class="num">Ads</th><th class="num">Hist</th><th class="num">Post</th><th class="num">FUP</th>
+        <th class="num">Ads</th><th class="num">Hist</th><th class="num">Post</th><th class="num">FUP</th>
+        <th class="num">Ads</th><th class="num">Hist</th><th class="num">Post</th><th class="num">FUP</th>
+      </tr></thead><tbody>`+
+    (sis.length?sis.map(s=>{
+      const tot=s.conv.ads+s.conv.hist+s.conv.post+s.conv.fup;
+      return `<tr><td class="act"><button class="icon-btn" title="Editar" onclick="editSetter('${s._id}')">✏️</button></td><td>${s.fecha}</td>`+
+        cell(s.conv.ads)+cell(s.conv.hist)+cell(s.conv.post)+cell(s.conv.fup)+
+        cell(s.com.ads)+cell(s.com.hist)+cell(s.com.post)+cell(s.com.fup)+
+        cell(s.call.ads||0)+cell(s.call.hist)+cell(s.call.post)+cell(s.call.fup)+
+        `<td class="num"><b>${tot}</b></td></tr>`;
+    }).join("")
+      :`<tr><td colspan="15" class="placeholder">Sin inputs en este período</td></tr>`)+`</tbody>`;
+}
+
+/* ============================================================
+   RENDER — PAGOS
+   ============================================================ */
+function renderPagos(){
+  const pis=pagosIn().slice().sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
+  const total=pis.reduce((a,p)=>a+usd(p),0);
+  const rev=pis.filter(esVenta).reduce((a,p)=>a+priceOf(p),0);
+  document.getElementById("pagosTotal").textContent="Cash Collected: "+fUSD(total)+"   ·   Revenue (facturado): "+fUSD(rev);
+  document.getElementById("tblPagos").innerHTML=
+    `<thead><tr><th></th><th>Fecha</th><th>Producto</th><th>Cliente</th><th class="num">Cobrado</th><th class="num" style="display:none"></th><th class="num">Total $</th><th>Closer</th><th>Setter</th><th>Concepto</th><th>Método</th></tr></thead><tbody>`+
+    (pis.length?pis.map(p=>`<tr>
+      <td class="act"><button class="icon-btn" title="Editar" onclick="editPago('${p._id}')">✏️</button></td>
+      <td>${p.fecha}</td><td>${p.producto}</td><td>${p.cliente}</td>
+      <td class="num">${p.usd?fUSD(p.usd):'—'}</td>
+      <td class="num" style="display:none"></td>
+      <td class="num"><b>${fUSD(usd(p))}</b></td>
+      <td><span class="${chipClass(p.closer)}">${p.closer}</span></td>
+      <td><span class="${chipClass(p.setter)}">${p.setter}</span></td>
+      <td>${p.concepto}</td><td>${p.metodo}</td></tr>`).join("")
+      :`<tr><td colspan="11" class="placeholder">Sin pagos en este período</td></tr>`)+`</tbody>`;
+}
+
+/* ============================================================
+   RENDER — CUOTAS
+   ============================================================ */
+function renderCuotas(){
+  document.getElementById("tblCuotas").innerHTML=
+    `<thead><tr><th></th><th>Alumno</th><th>Programa</th><th class="num">Total</th><th class="num">Abonado</th><th class="num">Falta</th><th>Último cobro</th><th>Siguiente cobro</th><th>Situación</th><th>Cuota</th><th>Closer</th></tr></thead><tbody>`+
+    (CUOTAS.length?CUOTAS.map(c=>{
+      const falta=Math.max(0,c.montoTotal-c.abonado);
+      const sit = c.situacion==="Pagó"?"chip-ok":c.situacion==="No paga"?"chip-no":"";
+      return `<tr><td class="act"><button class="icon-btn" title="Editar" onclick="editCuota('${c._id}')">✏️</button></td>
+        <td>${c.alumno}</td><td>${c.programa}</td>
+        <td class="num">${fUSD(c.montoTotal)}</td><td class="num">${fUSD(c.abonado)}</td>
+        <td class="num ${falta>0?'bad':'good'}">${falta>0?fUSD(falta):'$0'}</td>
+        <td>${c.ultimoCobro}</td><td>${c.siguienteCobro}</td>
+        <td><span class="chip ${sit}">${c.situacion}</span></td><td>${c.cuota}</td>
+        <td><span class="${chipClass(c.closer)}">${c.closer}</span></td></tr>`;
+    }).join("")
+      :`<tr><td colspan="11" class="placeholder">Sin cuotas registradas</td></tr>`)+`</tbody>`;
+  const totalPlan=CUOTAS.reduce((a,c)=>a+c.montoTotal,0);
+  const abonado=CUOTAS.reduce((a,c)=>a+c.abonado,0);
+  const falta=CUOTAS.reduce((a,c)=>a+Math.max(0,c.montoTotal-c.abonado),0);
+  const noPaga=CUOTAS.filter(c=>c.situacion==="No paga").reduce((a,c)=>a+Math.max(0,c.montoTotal-c.abonado),0);
+  const pct=totalPlan?abonado/totalPlan:0;
+  document.getElementById("cuotasKpis").innerHTML=
+    `<div class="kpi accent-rosa" style="margin-bottom:12px"><div class="lbl">💰 Total a cobrar</div><div class="val">${fUSD(totalPlan)}</div></div>
+     <div class="kpi accent-morado" style="margin-bottom:12px"><div class="lbl">⏳ Falta por cobrar</div><div class="val">${fUSD(falta)}</div></div>
+     <div class="kpi accent-info" style="margin-bottom:12px"><div class="lbl">🚫 No paga</div><div class="val">${fUSD(noPaga)}</div></div>
+     <div class="kpi accent-verde"><div class="lbl">✅ % cobrado</div><div class="val">${fPct(pct)}</div></div>`;
+}
+
+/* ============================================================
+   CONFIG
+   ============================================================ */
+function persistConfig(){
+  if(sb){ sb.from('crm_plantilla_config').upsert({id:1, tipo_cambio:CONFIG.tipoCambio, gastos_ads:CONFIG.gastosAds, lb_mins:CONFIG.lbMins, catalogo:{closers:CONFIG.closers||[],setters:CONFIG.setters||[],productos:CONFIG.productos||[],inactivos:CONFIG.inactivos||[],donutColores:CONFIG.donutColores||DCOL||{}}}).then(r=>{ if(r&&r.error)console.error("persistConfig",r.error); }); }
+  saveState();
+}
+function applyConfig(){
+  CONFIG.tipoCambio=parseFloat(document.getElementById("cfgTC").value)||CONFIG.tipoCambio;
+  persistConfig(); renderAll();
+  alert("✅ Configuración aplicada. KPIs recalculados.");
+}
+function renderAdsEditor(){
+  const el=document.getElementById("adsEditor"); if(!el)return;
+  const g=CONFIG.gastosAds||[];
+  el.innerHTML = g.length ? g.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--borde)">
+      <span style="width:90px;font-weight:650">${x.mes}</span><span style="flex:1">${fUSD(x.monto)}</span>
+      <button class="icon-btn" onclick="removeAdsSpend('${x.mes}')" title="Quitar">🗑️</button></div>`).join("")
+    : `<div style="font-size:12px;color:var(--texto-2)">Sin gastos cargados todavía.</div>`;
+}
+function addAdsSpend(){
+  const mes=document.getElementById("adsMes").value;
+  const monto=parseFloat(document.getElementById("adsMonto").value);
+  if(!mes||isNaN(monto)){alert("Elige el mes y el monto.");return;}
+  CONFIG.gastosAds=CONFIG.gastosAds||[];
+  const ex=CONFIG.gastosAds.find(g=>g.mes===mes);
+  if(ex)ex.monto=monto; else CONFIG.gastosAds.push({mes,monto});
+  CONFIG.gastosAds.sort((a,b)=>a.mes.localeCompare(b.mes));
+  document.getElementById("adsMonto").value="";
+  persistConfig(); renderAdsEditor(); renderDashboard();
+}
+function removeAdsSpend(mes){
+  CONFIG.gastosAds=(CONFIG.gastosAds||[]).filter(g=>g.mes!==mes);
+  persistConfig(); renderAdsEditor(); renderDashboard();
+}
+/* ---- Editor de Equipo y Productos (autoservicio) ---- */
+function renderTeamEditor(){
+  const el=document.getElementById("teamEditor"); if(!el)return;
+  const esc=s=>(""+s).replace(/'/g,"\\'");
+  const chip=(name,extra)=>`<span style="display:inline-flex;align-items:center;gap:6px;background:var(--rosa-soft);border:1px solid var(--borde);border-radius:20px;padding:5px 10px;font-size:13px;font-weight:600;${INACTIVOS.has(name)?'opacity:.5':''}">${name}${extra}</span>`;
+  const toggle=name=>`<a onclick="toggleInactivo('${esc(name)}')" title="${INACTIVOS.has(name)?'Reactivar':'Marcar inactivo'}" style="cursor:pointer;text-decoration:none">${INACTIVOS.has(name)?'▶':'⏸'}</a>`;
+  const grp=(titulo,inner)=>`<div style="margin-bottom:14px"><div style="font-weight:700;font-size:13px;margin-bottom:8px">${titulo}</div>${inner}</div>`;
+  const addRow=(inputs,fn)=>`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">${inputs}<button class="btn btn-add" onclick="${fn}">+ Agregar</button></div>`;
+  el.innerHTML =
+    grp("Closers",
+      `<div style="display:flex;flex-wrap:wrap;gap:8px">${CLOSERS.map(c=>chip(c," "+toggle(c))).join("")||'<span style="color:var(--texto-2)">Sin closers</span>'}</div>`+
+      addRow(`<input id="tAddCloser" placeholder="Nombre del closer" style="width:200px">`,"addMiembro('closer')"))+
+    grp("Setters",
+      `<div style="display:flex;flex-wrap:wrap;gap:8px">${SETTERS.map(s=>chip(s," "+toggle(s))).join("")||'<span style="color:var(--texto-2)">Sin setters</span>'}</div>`+
+      addRow(`<input id="tAddSetter" placeholder="Nombre del setter" style="width:200px">`,"addMiembro('setter')"))+
+    grp("Productos",
+      `<div style="display:flex;flex-wrap:wrap;gap:8px">${PRODUCTOS.map(p=>chip(p+" · "+fUSD(PRICE[p]||0),(CONFIG.productos||[]).some(x=>x.nombre===p)?` <a onclick="removeProducto('${esc(p)}')" title="Quitar" style="cursor:pointer">✕</a>`:"")).join("")||'<span style="color:var(--texto-2)">Sin productos</span>'}</div>`+
+      addRow(`<input id="tAddProdN" placeholder="Nombre del producto" style="width:200px"><input id="tAddProdP" type="number" placeholder="Precio en $" style="width:120px">`,"addProducto()"));
+}
+function addMiembro(tipo){
+  const id=tipo==='closer'?'tAddCloser':'tAddSetter';
+  const name=(document.getElementById(id).value||"").trim(); if(!name)return;
+  const arr=tipo==='closer'?(CONFIG.closers=CONFIG.closers||[]):(CONFIG.setters=CONFIG.setters||[]);
+  const all=tipo==='closer'?CLOSERS:SETTERS;
+  if(!all.includes(name)&&!arr.includes(name))arr.push(name);
+  document.getElementById(id).value="";
+  deriveTeam(); persistConfig(); renderTeamEditor(); renderAll();
+}
+function toggleInactivo(name){
+  CONFIG.inactivos=CONFIG.inactivos||[];
+  const i=CONFIG.inactivos.indexOf(name);
+  if(i>=0) CONFIG.inactivos.splice(i,1); else CONFIG.inactivos.push(name);
+  deriveTeam(); persistConfig(); renderTeamEditor(); renderAll();
+}
+function addProducto(){
+  const n=(document.getElementById("tAddProdN").value||"").trim();
+  const p=parseFloat(document.getElementById("tAddProdP").value);
+  if(!n||isNaN(p)){alert("Pon nombre y precio del producto.");return;}
+  CONFIG.productos=CONFIG.productos||[];
+  const ex=CONFIG.productos.find(x=>x.nombre===n);
+  if(ex)ex.precio=p; else CONFIG.productos.push({nombre:n,precio:p});
+  document.getElementById("tAddProdN").value=""; document.getElementById("tAddProdP").value="";
+  deriveTeam(); persistConfig(); renderTeamEditor(); renderAll();
+}
+function removeProducto(n){
+  CONFIG.productos=(CONFIG.productos||[]).filter(x=>x.nombre!==n);
+  deriveTeam(); persistConfig(); renderTeamEditor(); renderAll();
+}
+
+/* ============================================================
+   PERSISTENCIA (localStorage — funciona al abrir el archivo local)
+   ============================================================ */
+const STORE_KEY="crm_plantilla"; // bump al cargar seed real (ignora localStorage viejo de dummy)
+function saveState(){
+  if(sb) return; // en modo nube no se usa localStorage; los writes van a Supabase
+  try{ localStorage.setItem(STORE_KEY,JSON.stringify({leads:LEADS,pagos:PAGOS,setters:SETTER_INPUTS,cuotas:CUOTAS,pipeline:PIPELINE,ads:ADS,config:CONFIG})); }
+  catch(e){ /* file:// puede bloquear; los datos quedan solo en la sesión */ }
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(!raw)return;
+    const d=JSON.parse(raw);
+    const repl=(arr,data)=>{if(Array.isArray(data)){arr.length=0;data.forEach(x=>arr.push(x));}};
+    repl(LEADS,d.leads);repl(PAGOS,d.pagos);repl(SETTER_INPUTS,d.setters);repl(CUOTAS,d.cuotas);repl(PIPELINE,d.pipeline);repl(ADS,d.ads);
+    if(d.config)Object.assign(CONFIG,d.config);
+  }catch(e){}
+}
+
+/* ============================================================
+   SUPABASE (backend nube + tiempo real)
+   ============================================================ */
+const vdate=s=>{ if(!s)return null; const d=new Date(s+'T00:00:00'); return (!isNaN(d)&&s===d.toISOString().slice(0,10))?s:null; }; // fecha válida o null (evita "2026-04-31")
+const MAP={
+ leads:{t:'crm_plantilla_leads',
+   to:o=>({fecha:vdate(o.fecha),closer:o.closer,setter:o.setter,situacion:o.situacion,cierre:o.cierre,data:o}),
+   from:r=>Object.assign({},r.data||{},{_id:r.id}), arr:()=>LEADS},
+ pagos:{t:'crm_plantilla_pagos',
+   to:o=>({fecha:o.fecha||null,producto:o.producto,cliente:o.cliente,tel:o.tel,usd:o.usd||0,colones:o.colones||0,closer:o.closer,setter:o.setter,concepto:o.concepto,metodo:o.metodo,notas:o.notas}),
+   from:r=>({_id:r.id,fecha:r.fecha||'',producto:r.producto,cliente:r.cliente,tel:r.tel,usd:+r.usd||0,colones:+r.colones||0,closer:r.closer,setter:r.setter,concepto:r.concepto,metodo:r.metodo,notas:r.notas}), arr:()=>PAGOS},
+ setter_inputs:{t:'crm_plantilla_setter_inputs',
+   to:o=>({fecha:o.fecha||null,setter:o.setter,conv:o.conv||{},com:o.com||{},llamadas:o.call||{}}),
+   from:r=>({_id:r.id,fecha:r.fecha||'',setter:r.setter,conv:r.conv||{},com:r.com||{},call:r.llamadas||{}}), arr:()=>SETTER_INPUTS},
+ pipeline:{t:'crm_plantilla_pipeline',
+   to:o=>({fecha:vdate(o.fecha),nombre:o.nombre,tel:o.tel,correo:o.correo,etapa:o.etapa,campana:o.campana,anuncio:o.anuncio,
+     calificacion:o.calificacion,contactado:!!o.contactado,contactado_at:o.contactadoAt||null,intentos:o.intentos||0,
+     setter:o.setter,resultado:o.resultado,notas:o.notas,respuestas:o.respuestas||{}}),
+   from:r=>({_id:r.id,fecha:r.fecha||'',nombre:r.nombre||'',tel:r.tel||'',correo:r.correo||'',
+     etapa:r.etapa||'Inició formulario',campana:r.campana||'',anuncio:r.anuncio||'',calificacion:r.calificacion||'',
+     contactado:!!r.contactado,contactadoAt:r.contactado_at||'',intentos:+r.intentos||0,setter:r.setter||'',
+     resultado:r.resultado||'Sin contactar',notas:r.notas||'',respuestas:r.respuestas||{}}), arr:()=>PIPELINE},
+ ads:{t:'crm_plantilla_ads',
+   to:o=>({fecha:vdate(o.fecha),campana:o.campana,conjunto:o.conjunto,anuncio:o.anuncio,gasto:o.gasto||0,
+     impresiones:o.impresiones||0,clicks:o.clicks||0,lpv:o.lpv||0}),
+   from:r=>({_id:r.id,fecha:r.fecha||'',campana:r.campana||'',conjunto:r.conjunto||'',anuncio:r.anuncio||'',
+     gasto:+r.gasto||0,impresiones:+r.impresiones||0,clicks:+r.clicks||0,lpv:+r.lpv||0}), arr:()=>ADS},
+ cuotas:{t:'crm_plantilla_cuotas',
+   to:o=>({programa:o.programa,alumno:o.alumno,monto_total:o.montoTotal||0,abonado:o.abonado||0,ultimo_cobro:o.ultimoCobro,siguiente_cobro:o.siguienteCobro,closer:o.closer,situacion:o.situacion,cuota:o.cuota}),
+   from:r=>({_id:r.id,programa:r.programa,alumno:r.alumno,montoTotal:+r.monto_total||0,abonado:+r.abonado||0,ultimoCobro:r.ultimo_cobro,siguienteCobro:r.siguiente_cobro,closer:r.closer,situacion:r.situacion,cuota:r.cuota}), arr:()=>CUOTAS}
+};
+/* Supabase devuelve como mucho 1.000 filas por consulta, y lo hace callado:
+   no da error, simplemente corta. Con 5.000 registros en el Pipeline eso
+   significa que el equipo ve una parte y cree que es todo. Así que se pide de
+   a mil hasta que deje de venir. */
+async function todas(tabla){
+  const PASO=1000; let desde=0, todo=[];
+  for(;;){
+    const {data,error}=await sb.from(tabla).select('*').range(desde,desde+PASO-1);
+    if(error){ console.error("cargando "+tabla,error); break; }
+    todo=todo.concat(data||[]);
+    if(!data || data.length<PASO) break;
+    desde+=PASO;
+    if(desde>200000) break;   // freno por si algo se va de las manos
+  }
+  return {data:todo};
+}
+async function loadAll(){
+  if(!sb) return;
+  try{
+    const [L,P,S,C,CF,PL,AD]=await Promise.all([
+      todas('crm_plantilla_leads'), todas('crm_plantilla_pagos'),
+      todas('crm_plantilla_setter_inputs'), todas('crm_plantilla_cuotas'),
+      sb.from('crm_plantilla_config').select('*').eq('id',1).maybeSingle(),
+      todas('crm_plantilla_pipeline'), todas('crm_plantilla_ads')
+    ]);
+    const set=(key,res)=>{const a=MAP[key].arr();a.length=0;(res.data||[]).forEach(r=>a.push(MAP[key].from(r)));};
+    set('leads',L);set('pagos',P);set('setter_inputs',S);set('cuotas',C);set('pipeline',PL);set('ads',AD);
+    if(CF.data){CONFIG.tipoCambio=+CF.data.tipo_cambio||CONFIG.tipoCambio;CONFIG.gastosAds=CF.data.gastos_ads||CONFIG.gastosAds||[];CONFIG.lbMins=CF.data.lb_mins||CONFIG.lbMins||{};
+      const cat=CF.data.catalogo||{}; CONFIG.closers=cat.closers||[]; CONFIG.setters=cat.setters||[]; CONFIG.productos=cat.productos||[]; CONFIG.inactivos=cat.inactivos||[];
+      if(cat.donutColores&&Object.keys(cat.donutColores).length){DCOL=cat.donutColores;CONFIG.donutColores=DCOL;try{localStorage.setItem('donutColores',JSON.stringify(DCOL));}catch(e){}}
+      deriveTeam();}
+    // primera carga: sembrar las tablas que estén vacías (por tabla, no todo-o-nada)
+    if(window.CRM_SEED && !window._seeded && (LEADS.length===0||PAGOS.length===0||SETTER_INPUTS.length===0)){
+      window._seeded=true; await seedCloud(); return loadAll();
+    }
+    renderAll();
+    const av=document.getElementById('cargando'); if(av) av.style.display='none';
+  }catch(e){ console.error("loadAll",e); const av=document.getElementById('cargando'); if(av) av.textContent='No se pudieron cargar los datos'; }
+}
+async function seedCloud(){
+  if(!sb||!window.CRM_SEED) return;
+  const S=window.CRM_SEED;
+  const seedT=async(key,arr)=>{
+    if(!arr||!arr.length)return;
+    try{ const {count}=await sb.from(MAP[key].t).select('*',{count:'exact',head:true}); if(count&&count>0)return; }catch(e){return;}
+    const rows=arr.map(MAP[key].to);
+    for(let i=0;i<rows.length;i+=100){ const {error}=await sb.from(MAP[key].t).insert(rows.slice(i,i+100)); if(error){console.error("seed "+key,error);return;} }
+  };
+  await seedT('leads',S.leads); await seedT('pagos',S.pagos); await seedT('setter_inputs',S.setters); await seedT('cuotas',S.cuotas);
+  if(S.config){ try{ await sb.from('crm_plantilla_config').upsert({id:1,tipo_cambio:S.config.tipoCambio,gastos_ads:S.config.gastosAds||[],lb_mins:S.config.lbMins||{}}); }catch(e){} }
+
+}
+// escritura optimista: actualiza local + render YA, y manda a la nube en background
+function dbWrite(table,op,jsObj){
+  if(!sb) return; // modo local: saveState() ya persiste
+  const m=MAP[table];
+  (async()=>{
+    try{
+      if(op==='delete'){ await sb.from(m.t).delete().eq('id',jsObj._id); }
+      else if(op==='update'){ await sb.from(m.t).update(m.to(jsObj)).eq('id',jsObj._id); }
+      else { const {data,error}=await sb.from(m.t).insert(m.to(jsObj)).select(); if(error)throw error; if(data&&data[0])jsObj._id=data[0].id; }
+    }catch(e){ console.error("dbWrite",op,e); }
+  })();
+}
+let _rtTimer=null, _rtPend=false, _mouseDown=false;
+/* El CRM se repinta solo cada vez que entra algo nuevo a la base, y repintar
+   cambia la tabla entera. Si eso cae justo entre que apretás el botón y lo
+   soltás, la fila que apretaste ya no existe y el clic no llega a ningún lado:
+   es lo que hacía que el lápiz del Pipeline no abriera nada. Así que mientras
+   haya un panel abierto o el mouse esté apretado, el repintado espera. */
+document.addEventListener('mousedown',()=>{ _mouseDown=true; },true);
+document.addEventListener('mouseup',()=>{ _mouseDown=false; flushRt(); },true);
+function drawerAbierto(){ const d=document.getElementById('drawer'); return !!(d&&d.classList.contains('open')); }
+function flushRt(){ if(_rtPend && !drawerAbierto() && !_mouseDown){ _rtPend=false; clearTimeout(_rtTimer); _rtTimer=setTimeout(refrescarRt,300); } }
+function refrescarRt(){ if(drawerAbierto()||_mouseDown){ _rtPend=true; return; } loadAll(); }
+function subscribeRealtime(){
+  if(!sb) return;
+  sb.channel('crm-rt')
+    .on('postgres_changes',{event:'*',schema:'public',table:'crm_plantilla_leads'}, ()=>{ clearTimeout(_rtTimer); _rtTimer=setTimeout(refrescarRt,1200); }).on('postgres_changes',{event:'*',schema:'public',table:'crm_plantilla_pagos'}, ()=>{ clearTimeout(_rtTimer); _rtTimer=setTimeout(refrescarRt,1200); }).on('postgres_changes',{event:'*',schema:'public',table:'crm_plantilla_setter_inputs'}, ()=>{ clearTimeout(_rtTimer); _rtTimer=setTimeout(refrescarRt,1200); }).on('postgres_changes',{event:'*',schema:'public',table:'crm_plantilla_cuotas'}, ()=>{ clearTimeout(_rtTimer); _rtTimer=setTimeout(refrescarRt,1200); }).on('postgres_changes',{event:'*',schema:'public',table:'crm_plantilla_pipeline'}, ()=>{ clearTimeout(_rtTimer); _rtTimer=setTimeout(refrescarRt,1200); }).on('postgres_changes',{event:'*',schema:'public',table:'crm_plantilla_ads'}, ()=>{ clearTimeout(_rtTimer); _rtTimer=setTimeout(refrescarRt,1200); }).on('postgres_changes',{event:'*',schema:'public',table:'crm_plantilla_config'}, ()=>{ clearTimeout(_rtTimer); _rtTimer=setTimeout(refrescarRt,1200); }) // debounce: coalesce ráfagas de cambios
+    .subscribe();
+}
+
+/* ============================================================
+   DRAWER + FORMULARIOS DE CAPTURA
+   ============================================================ */
+/* "En seguimiento" (sin "Adentro") es el lead que sigue vivo y todavía no
+   compró. No es un cierre. Se agregó porque
+   sí lo distingue de "Adentro en seguimiento" (ese sí cerró, más tarde). */
+const SITUACIONES=["Nuevo","En seguimiento","No cerró","Adentro en seguimiento","Adentro en llamada","Reserva sin completar","Reagendando","No agendó","Canceló"];
+const CALIFICADOS=["Lead Calificado","Lead No Calificado","Se desconoce"];
+const SINO=["Sí","No"];
+// mes/semana automáticos desde una fecha ISO (formato del tracker)
+const MESES_ES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function mesDe(iso){ if(!iso)return""; const [y,m]=iso.split("-").map(Number); return y+" - "+MESES_ES[m-1]; }
+function semanaDe(iso){ if(!iso)return""; const [y,m,d]=iso.split("-").map(Number); return MESES_ES[m-1]+" - semana "+(Math.floor((d-1)/7)+1); }
+/* PRODUCTOS se declara arriba (let, dinámico desde PRICE + Config) */
+const FUENTES=["Ads","Webinar","YouTube","Orgánico perfil","Email","Referido","Follow-ups"];
+const CONCEPTOS=["PIF","Reserva","Fee","1ra Cuota","2da Cuota","3ra Cuota","4ta Cuota","5ta Cuota","6ta Cuota","Cuota siguiente","Reembolso","Otro"]; // PIF/Fee/1ra Cuota = ventas nuevas (revenue); la Reserva entra como cash pero NO como venta; 2da cuota en adelante es cobranza
+const METODOS=["Transferencia","Tarjeta","PayPal","Crypto","Efectivo","Link de pago","Otro"];
+const today=()=>iso(new Date());
+const sel=(id,opts,val)=>`<select id="${id}">`+opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join("")+`</select>`;
+const val=id=>document.getElementById(id).value;
+const numv=id=>parseFloat(document.getElementById(id).value)||0;
+
+// IDs estables por registro (para editar/borrar)
+let _idc=1;
+function ensureIds(){
+  [LEADS,PAGOS,SETTER_INPUTS,CUOTAS].forEach(arr=>arr.forEach(r=>{
+    if(!r._id)r._id="id"+(_idc++)+"_"+Math.random().toString(36).slice(2,7);
+  }));
+}
+function delById(arr,id){const i=arr.findIndex(x=>x._id===id);if(i>=0)arr.splice(i,1);}
+
+function openDrawer(title,body,onSave,onDelete){
+  document.getElementById("drawerTitle").textContent=title;
+  document.getElementById("drawerBody").innerHTML=body;
+  const guardar=()=>{ if(onSave()!==false){ saveState(); closeDrawer(); } };
+  document.getElementById("drawerSave").onclick=guardar;
+  document.getElementById("drawerSaveTop").onclick=guardar;
+  const del=document.getElementById("drawerDelete");
+  if(onDelete){ del.style.display="inline-block"; del.onclick=()=>{ if(confirm("¿Eliminar este registro? No se puede deshacer.")){ onDelete(); saveState(); closeDrawer(); } }; }
+  else { del.style.display="none"; del.onclick=null; }
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+function closeDrawer(){
+  document.getElementById("overlay").classList.remove("open");
+  document.getElementById("drawer").classList.remove("open");
+  if(typeof flushRt==="function") flushRt(); // traer lo que entró mientras el panel estaba abierto
+}
+// modal solo-lectura para leer contexto setter/closer sin abrir el lápiz
+function showText(t){ document.getElementById("textModalBody").textContent=t||"—"; document.getElementById("textOverlay").classList.add("open"); document.getElementById("textModal").classList.add("open"); }
+function closeText(){ document.getElementById("textOverlay").classList.remove("open"); document.getElementById("textModal").classList.remove("open"); }
+// pop-up de campos obligatorios al guardar un lead
+function warnFaltan(arr){ document.getElementById("valList").innerHTML=arr.map(x=>"<li>"+x+"</li>").join(""); document.getElementById("valOverlay").classList.add("open"); document.getElementById("valModal").classList.add("open"); }
+function closeVal(){ document.getElementById("valOverlay").classList.remove("open"); document.getElementById("valModal").classList.remove("open"); }
+
+function openLeadForm(rec){
+  const edit=!!rec;
+  const _act=closersActivos();
+  /* Si hay un closer filtrado en la pestaña Closers, el lead nuevo nace con
+     ese; si no, con el primero activo. */
+  const closerDef=edit?rec.closer:((typeof F_CLOSER!=="undefined"&&F_CLOSER&&_act.includes(F_CLOSER))?F_CLOSER:_act[0]);
+  // dropdown: solo closers activos; si se edita un lead viejo de un closer inactivo, se conserva su closer
+  const closerOpts=(edit&&rec.closer&&!_act.includes(rec.closer))?[..._act,rec.closer]:_act;
+  const g=(k,d)=>edit?(rec[k]??d):d;
+  const ta=(id,v)=>`<textarea id="${id}">${(v||"").replace(/</g,"&lt;")}</textarea>`;
+  openDrawer(edit?"✏️ Editar lead":"👤 Nuevo lead",`
+    <div class="field"><label>Nombre del lead</label><input type="text" id="f_nombre" placeholder="Nombre completo" value="${g('nombre','')}"></div>
+    <div class="field"><label>Link del perfil (Instagram)</label><input type="text" id="f_insta" placeholder="https://instagram.com/..." value="${g('instagram','')}"></div>
+    <div class="field-row"><div class="field"><label>Teléfono</label><input type="text" id="f_tel" value="${g('telefono','')}"></div>
+      <div class="field"><label>Correo</label><input type="text" id="f_correo" value="${g('correo','')}"></div></div>
+    <div class="field-row"><div class="field"><label>Edad</label><input type="number" id="f_edad" value="${g('edad','')}"></div>
+      <div class="field"><label>Situación laboral</label><input type="text" id="f_slab" value="${g('situacionLaboral','')}"></div></div>
+    <div class="field-row"><div class="field"><label>Nivel de inversión</label><input type="text" id="f_ninv" value="${g('nivelInversion','')}"></div>
+      <div class="field"><label>¿Quién decide?</label><input type="text" id="f_dec" value="${g('decision','')}"></div></div>
+    <div class="field"><label>Notas (formulario)</label>${ta("f_notas",g('notas',''))}</div>
+    <div class="field-row"><div class="field"><label>Fecha de agenda</label><input type="date" id="f_fag" value="${g('fechaAgenda','')}"></div>
+      <div class="field"><label>Fecha de llamada</label><input type="date" id="f_fll" value="${g('fechaLlamada','')}"></div></div>
+    <div class="field-row"><div class="field"><label>Closer</label>${sel("f_closer",closerOpts,closerDef)}</div>
+      <div class="field"><label>Setter</label>${sel("f_setter",["— Sin setter —"].concat(SETTERS),g('setter','')||"— Sin setter —")}</div></div>
+    <div class="field-row"><div class="field"><label>Fuente</label>${sel("f_fuente",FUENTES,g('fuente','Ads'))}</div>
+      <div class="field"><label>Medio de agenda</label><input type="text" id="f_medio" value="${g('medioAgenda','')}"></div></div>
+    <div class="field"><label>Estrategia</label><input type="text" id="f_estr" value="${g('estrategia','')}"></div>
+    <div class="field-row"><div class="field"><label>Calificado</label>${sel("f_calif",CALIFICADOS,g('calificado','Se desconoce'))}</div>
+      <div class="field"><label>Pre-call hecho</label>${sel("f_pre",["","Sí","No"],g('preCall',''))}</div></div>
+    <div class="field"><label>Contexto setter (pre call)</label>${ta("f_ctxs",g('contextoSetter',''))}</div>
+    <div class="field-row"><div class="field"><label>¿Se presentó?</label>${sel("f_pres",["","Sí","No","Por tomar"],g('presento',''))}</div>
+      <div class="field"><label>Producto</label>${sel("f_prog",["— No se presentó producto —"].concat(PRODUCTOS),g('programa','')||"— No se presentó producto —")}</div></div>
+    <div class="field"><label>Situación</label>${sel("f_situ",SITUACIONES,g('situacion','Nuevo'))}</div>
+    <div class="field"><label>Contexto closer (post call)</label>${ta("f_ctxc",g('contextoCloser',''))}</div>
+    <div class="field"><label>Link de la llamada (Fathom) — obligatorio si se presentó (link o motivo)</label><input type="text" id="f_link" value="${g('linkLlamada','')}"></div>
+    ${edit&&rec.notasLlamada?`<div class="field"><label>Notas post llamada — las escribe Fathom, no se tocan a mano</label><div class="ll-notas">${escH(rec.notasLlamada).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}</div></div>`:''}
+    <div class="field-row"><div class="field"><label>Cash Collected Día 1 ($)</label><input type="number" id="f_c1" value="${g('cashD1',0)}"></div>
+      <div class="field"><label>Cash Collected Trato Cerrado ($)</label><input type="number" id="f_ct" value="${g('cashTrato',0)}"></div></div>
+    <div class="field"><label>Fecha de pago para ingreso</label><input type="date" id="f_fpago" value="${g('fechaPago','')}"></div>
+  `,()=>{
+    const nombre=val("f_nombre").trim();
+    if(!nombre){alert("Pon el nombre del lead.");return false;}
+    const situacion=val("f_situ");
+    /* Un lead que entró por anuncio no tiene setter, y uno al que no se le
+       presentó nada no tiene producto. Antes el desplegable obligaba a poner
+       el primero de la lista: salían setters que nunca hablaron con esa
+       persona y productos que nadie presentó. */
+    const vacio=v=>/^—/.test(v)?"":v;
+    const programa=vacio(val("f_prog"));
+    const cierre=CLOSED.includes(situacion)?"Sí":"No";
+    const valor=PRICE[programa]||0;
+    const cashD1=numv("f_c1"); const cashTrato=numv("f_ct");
+    const calificado=val("f_calif");
+    const fll=val("f_fll"), fag=val("f_fag");
+    // Campos importantes obligatorios (bloquea el guardado hasta completarlos)
+    const faltan=[];
+    const sitNueva = situacion==="Nuevo";
+    
+    if(!calificado || calificado==="Se desconoce") faltan.push("Calificado (Sí / No)");
+    if(!val("f_situ")) faltan.push("Situación");
+    if(!sitNueva){
+      // lead ya trabajado: exigir datos de la llamada
+      if(!fll) faltan.push("Fecha de llamada");
+      if(!val("f_pres")) faltan.push("¿Se presentó?");
+    }
+    // Si se presentó = Sí, el Fathom es obligatorio (link o explicación de por qué no está)
+    if(val("f_pres")==="Sí" && !val("f_link").trim()) faltan.push("Link de Fathom (o explicación de por qué no está)");
+    if(faltan.length){ warnFaltan(faltan); return false; }
+    const obj={nombre,instagram:val("f_insta"),fechaAgenda:fag,fechaLlamada:fll,fecha:fll||fag,
+      setter:vacio(val("f_setter")),closer:val("f_closer"),fuente:val("f_fuente"),estrategia:val("f_estr"),medioAgenda:val("f_medio"),
+      calificado,califica:(calificado==="Lead Calificado"?"Sí":calificado==="Lead No Calificado"?"No":""),
+      contextoSetter:val("f_ctxs"),preCall:val("f_pre"),presento:val("f_pres"),situacion,programa,
+      producto:programa,valor,contextoCloser:val("f_ctxc"),linkLlamada:val("f_link"),
+      cashD1,pagoLl:cashD1,pagoSeg:0,cashTrato,fechaPago:val("f_fpago"),
+      montoRestante:Math.max(0,cashTrato-cashD1),cierre,
+      telefono:val("f_tel"),correo:val("f_correo"),edad:val("f_edad"),situacionLaboral:val("f_slab"),
+      nivelInversion:val("f_ninv"),decision:val("f_dec"),notas:val("f_notas")};
+    if(edit){ Object.assign(rec,obj); dbWrite('leads','update',rec); }
+    else { obj._id="id"+(_idc++)+"_"+Math.random().toString(36).slice(2,7); LEADS.push(obj); dbWrite('leads','insert',obj); }
+    renderAll();
+  }, edit?()=>{dbWrite('leads','delete',rec);delById(LEADS,rec._id);renderAll();}:null);
+}
+function editLead(id){openLeadForm(LEADS.find(x=>x._id===id));}
+
+function openSetterForm(rec){
+  const edit=!!rec;
+  const setter=edit?rec.setter:(document.getElementById("setterPick").value||SETTERS[0]);
+  const n=(id,lab,v)=>`<div><label>${lab}</label><input type="number" id="${id}" value="${v||0}"></div>`;
+  const c=edit?rec.conv:{},m=edit?rec.com:{},l=edit?rec.call:{};
+  openDrawer(edit?"✏️ Editar input diario":"📞 Nuevo input diario",`
+    <div class="field-row"><div class="field"><label>Fecha</label><input type="date" id="s_fecha" value="${edit?rec.fecha:today()}"></div>
+      <div class="field"><label>Setter</label>${sel("s_setter",SETTERS,setter)}</div></div>
+    <div class="grp"><div class="grp-t">💬 Conversaciones</div><div class="grp-4">
+      ${n("s_c_ads","Ads",c.ads)}${n("s_c_hist","Historias",c.hist)}${n("s_c_post","Posts",c.post)}${n("s_c_fup","Follow-ups",c.fup)}</div></div>
+    <div class="grp"><div class="grp-t">📅 Calendarios enviados</div><div class="grp-4">
+      ${n("s_m_ads","Ads",m.ads)}${n("s_m_hist","Historias",m.hist)}${n("s_m_post","Posts",m.post)}${n("s_m_fup","Follow-ups",m.fup)}</div></div>
+    <div class="grp"><div class="grp-t">📅 Llamadas agendadas</div><div class="grp-4">
+      ${n("s_l_ads","Ads",l.ads)}${n("s_l_hist","Historias",l.hist)}${n("s_l_post","Posts",l.post)}${n("s_l_fup","Follow-ups",l.fup)}</div></div>
+  `,()=>{
+    const obj={fecha:val("s_fecha"),setter:val("s_setter"),
+      conv:{ads:numv("s_c_ads"),hist:numv("s_c_hist"),post:numv("s_c_post"),fup:numv("s_c_fup")},
+      com:{ads:numv("s_m_ads"),hist:numv("s_m_hist"),post:numv("s_m_post"),fup:numv("s_m_fup")},
+      call:{ads:numv("s_l_ads"),hist:numv("s_l_hist"),post:numv("s_l_post"),fup:numv("s_l_fup")}};
+    if(edit){ Object.assign(rec,obj); dbWrite('setter_inputs','update',rec); }
+    else { obj._id="id"+(_idc++)+"_"+Math.random().toString(36).slice(2,7); SETTER_INPUTS.push(obj); dbWrite('setter_inputs','insert',obj); }
+    document.getElementById("setterPick").value=val("s_setter");
+    renderAll();
+  }, edit?()=>{dbWrite('setter_inputs','delete',rec);delById(SETTER_INPUTS,rec._id);renderAll();}:null);
+}
+function editSetter(id){openSetterForm(SETTER_INPUTS.find(x=>x._id===id));}
+
+function openPagoForm(rec){
+  const edit=!!rec; const g=(k,d)=>edit?(rec[k]??d):d;
+  openDrawer(edit?"✏️ Editar pago":"💰 Nuevo pago",`
+    <div class="field-row"><div class="field"><label>Fecha</label><input type="date" id="p_fecha" value="${g('fecha',today())}"></div>
+      <div class="field"><label>Producto</label>${sel("p_prod",[...PRODUCTOS,"Cuota"],g('producto',PRODUCTOS[0]||""))}</div></div>
+    <div class="field"><label>Nombre del cliente</label><input type="text" id="p_cli" placeholder="Nombre completo" value="${g('cliente','')}"></div>
+    <div class="field"><label>Teléfono</label><input type="text" id="p_tel" placeholder="+51 ..." value="${g('tel','')}"></div>
+    <div class="field-row"><div class="field"><label>Dinero cobrado ($)</label><input type="number" id="p_usd" value="${g('usd',0)}"></div>
+      <div class="field" style="display:none"><input type="number" id="p_col" value="${g('colones',0)}"></div></div>
+    <div class="field-row"><div class="field"><label>Closer</label>${sel("p_closer",CLOSERS,g('closer',CLOSERS[0]))}</div>
+      <div class="field"><label>Setter</label>${sel("p_setter",SETTERS,g('setter',SETTERS[0]))}</div></div>
+    <div class="field-row"><div class="field"><label>Concepto</label>${sel("p_conc",CONCEPTOS,g('concepto','PIF'))}</div>
+      <div class="field"><label>Método</label>${sel("p_met",METODOS,g('metodo','Transferencia'))}</div></div>
+  `,()=>{
+    const cli=val("p_cli").trim();
+    if(!cli){alert("Pon el nombre del cliente.");return false;}
+    const obj={fecha:val("p_fecha"),producto:val("p_prod"),cliente:cli,tel:val("p_tel"),
+      usd:numv("p_usd"),colones:numv("p_col"),closer:val("p_closer"),setter:val("p_setter"),
+      concepto:val("p_conc"),metodo:val("p_met"),notas:edit?(rec.notas||""):""};
+    if(edit){ Object.assign(rec,obj); dbWrite('pagos','update',rec); }
+    else { obj._id="id"+(_idc++)+"_"+Math.random().toString(36).slice(2,7); PAGOS.push(obj); dbWrite('pagos','insert',obj); }
+    renderAll();
+  }, edit?()=>{dbWrite('pagos','delete',rec);delById(PAGOS,rec._id);renderAll();}:null);
+}
+function editPago(id){openPagoForm(PAGOS.find(x=>x._id===id));}
+
+function openCuotaForm(rec){
+  const edit=!!rec; const g=(k,d)=>edit?(rec[k]??d):d;
+  const sigDate=g('siguienteCobro','');
+  openDrawer(edit?"✏️ Editar cuota":"💸 Nueva cuota",`
+    <div class="field"><label>Nombre del alumno</label><input type="text" id="q_alumno" placeholder="Nombre completo" value="${g('alumno','')}"></div>
+    <div class="field-row"><div class="field"><label>Producto</label>${sel("q_prog",PRODUCTOS,g('programa',PRODUCTOS[0]||""))}</div>
+      <div class="field"><label>Cuota</label><input type="text" id="q_cuota" placeholder="2 de 3" value="${g('cuota','')}"></div></div>
+    <div class="field-row"><div class="field"><label>Monto total ($)</label><input type="number" id="q_total" value="${g('montoTotal',0)}"></div>
+      <div class="field"><label>Abonado ($)</label><input type="number" id="q_abon" value="${g('abonado',0)}"></div></div>
+    <div class="field-row"><div class="field"><label>Último cobro</label><input type="date" id="q_ult" value="${g('ultimoCobro','')==='—'?'':g('ultimoCobro','')}"></div>
+      <div class="field"><label>Siguiente cobro</label><input type="date" id="q_sig" value="${sigDate==='—'?'':sigDate}"></div></div>
+    <div class="field-row"><div class="field"><label>Closer</label>${sel("q_closer",CLOSERS,g('closer',CLOSERS[0]))}</div>
+      <div class="field"><label>Situación</label>${sel("q_situ",["Pendiente","Pagó","No paga","Negociando"],g('situacion','Pendiente'))}</div></div>
+  `,()=>{
+    const al=val("q_alumno").trim();
+    if(!al){alert("Pon el nombre del alumno.");return false;}
+    const obj={programa:val("q_prog"),alumno:al,montoTotal:numv("q_total"),abonado:numv("q_abon"),
+      ultimoCobro:val("q_ult")||"—",siguienteCobro:val("q_sig")||"—",
+      closer:val("q_closer"),situacion:val("q_situ"),cuota:val("q_cuota")||"—"};
+    if(edit){ Object.assign(rec,obj); dbWrite('cuotas','update',rec); }
+    else { obj._id="id"+(_idc++)+"_"+Math.random().toString(36).slice(2,7); CUOTAS.push(obj); dbWrite('cuotas','insert',obj); }
+    renderAll();
+  }, edit?()=>{dbWrite('cuotas','delete',rec);delById(CUOTAS,rec._id);renderAll();}:null);
+}
+function editCuota(id){openCuotaForm(CUOTAS.find(x=>x._id===id));}
+
+function openMinsForm(){
+  const mins=Object.assign({}, LB_MINS, CONFIG.lbMins||{});
+  const body=`<div style="font-size:12px;color:var(--texto-2);margin-bottom:14px">Deja vacío el que no quieras medir. En % usa decimal (0.6 = 60%).</div>`+
+    LB_DEFS.map(([lbl,key,fmt,agg])=>`<div class="field"><label>${lbl}${fmt===fPct?' (%)':''}</label><input type="number" step="any" id="min_${key}" value="${mins[key]!=null?mins[key]:''}" placeholder="sin mínimo"></div>`).join("");
+  openDrawer("🎯 Mínimos esperados del equipo", body, ()=>{
+    const m={};
+    LB_DEFS.forEach(([l,key])=>{const v=document.getElementById("min_"+key).value; if(v!=="")m[key]=parseFloat(v);});
+    CONFIG.lbMins=m; persistConfig(); renderLeaderboard();
+  });
+}
+
+
+/* ============================================================
+   PIPELINE — todo el que toca la landing antes de ser agenda
+   El setter trabaja aquí: llama a todo el que inició y no terminó,
+   y a todo el que terminó y no agendó.
+   ============================================================ */
+const ETAPAS=["Tocó la landing","Inició formulario","Completó formulario","Agendó"];
+const RESULTADOS=["Sin contactar","Agendó","No contesta","Volver a intentar","No califica","Perdido"];
+
+/* ---- Los filtros del Pipeline ----
+   Chips que filtran la tabla entera,
+   con el conteo de cada uno, y un botón rojo para sacarlos de encima. El
+   estado queda en el navegador de cada uno, así que el filtro que dejó puesto
+   sigue ahí cuando vuelve a abrir, y no le toca nada a nadie más. */
+const PIPE_F={estado:"",quien:"",anuncio:"",fuente:"",q:""};
+try{const gg=JSON.parse(localStorage.getItem("pipeFiltros")||"null");
+  if(gg&&typeof gg==="object")["estado","quien","anuncio","fuente","q"].forEach(k=>PIPE_F[k]=gg[k]||"");}catch(e){}
+function guardarPipeF(){try{localStorage.setItem("pipeFiltros",JSON.stringify(PIPE_F));}catch(e){}}
+const SIN_ANUNCIO="Sin anuncio";
+const SIN_SETTER="__sin";
+const F_ESTADO=[
+  {k:"",n:"Todos"},
+  {k:"sin",n:"Sin contactar",f:p=>!p.contactado},
+  {k:"inicio",n:"Inició y no terminó",f:p=>p.etapa==="Inició formulario"},
+  {k:"comp",n:"Completó y no agendó",f:p=>p.etapa==="Completó formulario"},
+  {k:"agendo",n:"Agendó",f:p=>p.etapa==="Agendó"},
+  {k:"reintento",n:"Volver a intentar",f:p=>p.resultado==="Volver a intentar"},
+  {k:"nocontesta",n:"No contesta",f:p=>p.resultado==="No contesta"},
+  {k:"descartados",n:"Descartados",f:p=>p.resultado==="No califica"||p.resultado==="Perdido"}
+];
+const pAnuncio=p=>((p.anuncio||"").trim()||SIN_ANUNCIO);
+const pCampana=p=>((p.campana||"").trim()||SIN_ANUNCIO);
+const pSetter=p=>(p.setter||"").trim();
+function pipePasa(p){
+  const e=F_ESTADO.find(x=>x.k===PIPE_F.estado);
+  if(e&&e.f&&!e.f(p))return false;
+  if(PIPE_F.quien){ if(PIPE_F.quien===SIN_SETTER){ if(pSetter(p))return false; } else if(pSetter(p)!==PIPE_F.quien)return false; }
+  if(PIPE_F.anuncio && pAnuncio(p)!==PIPE_F.anuncio)return false;
+  if(PIPE_F.fuente && pCampana(p)!==PIPE_F.fuente)return false;
+  if(PIPE_F.q){
+    const q=PIPE_F.q.toLowerCase();
+    if(((p.nombre||"")+" "+(p.tel||"")+" "+(p.correo||"")).toLowerCase().indexOf(q)<0)return false;
+  }
+  return true;
+}
+function hayPipeF(){return !!(PIPE_F.estado||PIPE_F.quien||PIPE_F.anuncio||PIPE_F.fuente||PIPE_F.q);}
+function pipeCuantos(campo,valor){
+  const antes=PIPE_F[campo]; PIPE_F[campo]=valor;
+  const n=pipeIn().filter(pipePasa).length;
+  PIPE_F[campo]=antes; return n;
+}
+/* Los valores que de verdad hay en el período, ordenados por cuántos traen.
+   Si solo hay uno, la fila de chips no se pinta: no sirve de nada. */
+function pipeValores(fn){
+  const c={}; pipeIn().forEach(p=>{const v=fn(p); c[v]=(c[v]||0)+1;});
+  return Object.keys(c).sort((a,b)=>{
+    if(a===SIN_ANUNCIO)return 1; if(b===SIN_ANUNCIO)return -1;
+    return c[b]-c[a]||a.localeCompare(b);
+  });
+}
+function renderPipeFiltros(){
+  const chip=(campo,k,txt,extra)=>`<button class="gr-chip${PIPE_F[campo]===k?" on":""}" data-f="${campo}" data-v="${escH(k)}">`
+    +(extra||"")+escH(txt)+"<b>"+pipeCuantos(campo,k)+"</b></button>";
+  /* Anuncio y campaña traen veinte valores cada uno y la barra de filtros se
+     convertía en media pantalla de chips. Se enseñan los seis primeros y el
+     resto se abre con un chip. */
+  const fila=(id,et,html,lista)=>{const e=document.getElementById(id); if(!e)return;
+    e.innerHTML=html?`<span class="et">${et}</span>`+html:""; e.style.display=html?"":"none";};
+  const corta=(campo,vals,todos)=>{
+    const abierto=PIPE_ABIERTO[campo];
+    const ver=abierto?vals:vals.slice(0,6);
+    return todos+ver.map(x=>chip(campo,x,x)).join("")
+      +(vals.length>6?`<button class="gr-chip" data-mas="${campo}">${abierto?"ver menos":"+"+(vals.length-6)+" más"}</button>`:"");
+  };
+  fila("fEstado","Estado",F_ESTADO.map(o=>chip("estado",o.k,o.n)).join(""));
+  const setters=pipeValores(pSetter).filter(x=>x);
+  const sinSetter=pipeIn().some(p=>!pSetter(p));
+  fila("fQuien","Setter",(setters.length||sinSetter)?
+    chip("quien","","Todos")
+    +setters.map(x=>chip("quien",x,x,`<span class="${chipClass(x)}" style="padding:0;background:none;border:0;margin:0"></span>`)).join("")
+    +(sinSetter?chip("quien",SIN_SETTER,"Sin asignar"):""):"");
+  const anuncios=pipeValores(pAnuncio);
+  fila("fAnuncio","Anuncio",anuncios.length>1?corta("anuncio",anuncios,chip("anuncio","","Todos")):"");
+  const camps=pipeValores(pCampana);
+  fila("fFuente","Campaña",camps.length>1?corta("fuente",camps,chip("fuente","","Todas")):"");
+
+  document.querySelectorAll("#pipeFiltros [data-mas]").forEach(b=>{
+    b.onclick=()=>{ PIPE_ABIERTO[b.dataset.mas]=!PIPE_ABIERTO[b.dataset.mas]; renderPipeFiltros(); };
+  });
+  document.querySelectorAll("#pipeFiltros [data-f]").forEach(b=>{
+    b.onclick=()=>{PIPE_F[b.dataset.f]=b.dataset.v===PIPE_F[b.dataset.f]?"":b.dataset.v;guardarPipeF();renderPipeline();};
+  });
+  const lim=document.getElementById("pipeLimpia");
+  if(lim){
+    lim.hidden=!hayPipeF();
+    lim.onclick=()=>{["estado","quien","anuncio","fuente","q"].forEach(k=>PIPE_F[k]="");
+      const b=document.getElementById("fBuscar"); if(b)b.value="";
+      guardarPipeF();renderPipeline();};
+  }
+  /* El buscador no se repinta nunca: si se le reescribiera el HTML en cada
+     tecla, el cursor se saldría del campo a la primera letra. */
+  const bus=document.getElementById("fBuscar");
+  if(bus&&!bus.dataset.init){
+    bus.dataset.init=1; bus.value=PIPE_F.q;
+    let t=null;
+    bus.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{PIPE_F.q=bus.value.trim();guardarPipeF();renderPipeline();},220);};
+  }
+}
+
+function pipeKPIs(){
+  const ps=pipeIn();
+  const toco=ps.length;
+  const inicio=ps.filter(p=>p.etapa!=="Tocó la landing").length;
+  const comp=ps.filter(p=>p.etapa==="Completó formulario"||p.etapa==="Agendó").length;
+  const agendo=ps.filter(p=>p.etapa==="Agendó").length;
+  const sinContactar=ps.filter(p=>!p.contactado).length;
+  const gasto=gastoAdsPeriodo();
+  return {toco,inicio,comp,agendo,sinContactar,
+    contactados:ps.filter(p=>p.contactado).length,
+    pctInicio: toco?inicio/toco:null,
+    pctComp: inicio?comp/inicio:null,
+    pctAgenda: comp?agendo/comp:null,
+    cpl: (inicio&&gasto)?gasto/inicio:null,
+    cpa: (agendo&&gasto)?gasto/agendo:null};
+}
+function pipeFiltrado(){
+  return pipeIn().filter(pipePasa).sort((a,b)=>{
+    if(!!a.contactado!==!!b.contactado) return a.contactado?1:-1;   // primero los que nadie llamó
+    return (b.fecha||"").localeCompare(a.fecha||"");                // y de esos, los más nuevos arriba
+  });
+}
+/* ---- El tablero del Pipeline ----
+   Una columna por etapa y las tarjetas dentro, en vez de 5.000 filas. Cada
+   columna enseña 40 y el resto se pide con "ver más": si pintáramos las 5.000
+   tarjetas de una, el navegador se arrastra. */
+const PIPE_ABIERTO = {};
+let PIPE_VISTA = "tablero";
+try { PIPE_VISTA = localStorage.getItem("crmPipeVista")||"tablero"; } catch(e){}
+const PIPE_TOPE = {};
+/* La tabla pintaba los 5.000 y pico registros de una, con dos botones por fila.
+   Eso son casi 100.000 elementos en pantalla y deja la página pesada en
+   computadoras normales. Se pintan 300 y el resto se trae con el botón. */
+let PIPE_TABLA_TOPE = 300;
+function verMasPipeTabla(){ PIPE_TABLA_TOPE+=300; renderPipeline(); }
+function setPipeVista(v){
+  PIPE_VISTA=v;
+  try{ localStorage.setItem("crmPipeVista",v); }catch(e){}
+  renderPipeline();
+}
+function verMasPipe(etapa){ PIPE_TOPE[etapa]=(PIPE_TOPE[etapa]||40)+40; renderPipeline(); }
+function pintarTablero(ps){
+  const cont=document.getElementById("pipeTablero"), tabla=document.getElementById("pipeTablaWrap");
+  const bt=document.getElementById("pvTablero"), bl=document.getElementById("pvTabla");
+  if(!cont||!tabla) return;
+  if(bt) bt.classList.toggle("on",PIPE_VISTA==="tablero");
+  if(bl) bl.classList.toggle("on",PIPE_VISTA==="tabla");
+  cont.hidden = PIPE_VISTA!=="tablero";
+  tabla.hidden = PIPE_VISTA!=="tabla";
+  if(PIPE_VISTA!=="tablero"){ cont.innerHTML=""; return; }
+  const esc=t=>(""+(t||"")).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  const porEtapa={}; ETAPAS.forEach(e=>porEtapa[e]=[]);
+  ps.forEach(p=>{ (porEtapa[p.etapa]||(porEtapa[p.etapa]=[])).push(p); });
+  cont.innerHTML='<div class="cols">'+Object.keys(porEtapa).map(et=>{
+    const arr=porEtapa[et].slice().sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||"")));
+    const tope=PIPE_TOPE[et]||40;
+    const sinContactar=arr.filter(p=>!p.contactado).length;
+    const cards=arr.slice(0,tope).map(p=>`<div class="pcard${p.contactado?"":" sincontacto"}" onclick="editPipe('${p._id}')">
+        <div class="nm">${esc(p.nombre)||"—"}</div>
+        <div class="mt">
+          <span>${p.fecha||"—"}</span>
+          ${p.setter?`<span class="${chipClass(p.setter)}">${esc(p.setter)}</span>`:""}
+          ${p.anuncio?`<span class="ptag ad">${esc(p.anuncio).slice(0,22)}</span>`:""}
+          ${p.resultado&&p.resultado!=="Sin contactar"?`<span class="ptag ad">${esc(p.resultado)}</span>`:""}
+        </div></div>`).join("");
+    return `<div class="col" data-etapa="${esc(et)}">
+      <div class="colh"><div class="n">${esc(et)}</div><div class="c">${arr.length} ${arr.length===1?"registro":"registros"}${sinContactar?" · "+sinContactar+" sin contactar":""}</div></div>
+      <div class="cards">${cards||'<div class="placeholder" style="padding:10px 4px;font-size:12px">Nadie por aquí</div>'}
+        ${arr.length>tope?`<button class="verMas" onclick="event.stopPropagation();verMasPipe('${esc(et)}')">Ver ${Math.min(40,arr.length-tope)} más de ${arr.length-tope}</button>`:""}
+      </div></div>`;
+  }).join("")+'</div>';
+}
+function renderPipeline(){
+  const k=pipeKPIs();
+  document.getElementById("pipeKpis").innerHTML =
+    kpiCard("Tocaron la landing","👀","info","p_toco")+
+    kpiCard("Iniciaron el formulario","✍️","morado","p_inicio")+
+    kpiCard("Lo completaron","✅","verde","p_comp")+
+    kpiCard("Agendaron","📅","verde","p_agendo")+
+    kpiCard("Sin contactar","🚨","rosa","p_sin")+
+    kpiCard("Costo por registro","💵","info","p_cpl");
+  const set=(id,v)=>{const e=document.getElementById(id); if(e)e.innerHTML=v;};
+  set("p_toco",k.toco);
+  set("p_inicio",k.inicio+(k.pctInicio!=null?" <span style='font-size:13px;opacity:.6'>("+fPct(k.pctInicio)+")</span>":""));
+  set("p_comp",k.comp+(k.pctComp!=null?" <span style='font-size:13px;opacity:.6'>("+fPct(k.pctComp)+")</span>":""));
+  set("p_agendo",k.agendo+(k.pctAgenda!=null?" <span style='font-size:13px;opacity:.6'>("+fPct(k.pctAgenda)+")</span>":""));
+  set("p_sin",k.sinContactar);
+  set("p_cpl",k.cpl!=null?fUSD(k.cpl):"—");
+
+  renderPipeFiltros();
+  const ps=pipeFiltrado();
+  document.getElementById("pipeCount").textContent=hayPipeF()
+    ? ps.length+" de "+pipeIn().length+" registros"
+    : ps.length+" registros";
+  const esc=t=>(""+(t||"")).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  pintarTablero(ps);
+  document.getElementById("tblPipeline").innerHTML=
+    `<thead><tr><th></th><th>Fecha</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Etapa</th><th>Anuncio</th><th>Campaña</th><th>Calificación</th><th class="num">Intentos</th><th>Setter</th><th>Resultado</th><th>Notas</th></tr></thead><tbody>`+
+    (ps.length?ps.slice(0,PIPE_TABLA_TOPE).map(p=>`<tr${p.contactado?"":" style='background:var(--rosa-soft)'"}>
+      <td class="act">
+        <button class="icon-btn" title="Editar" onclick="editPipe('${p._id}')">✏️</button>
+        ${p.contactado?"":`<button class="icon-btn" title="Marcar contactado" onclick="marcarContactado('${p._id}')">📞</button>`}
+      </td>
+      <td>${p.fecha||"—"}</td>
+      <td><b>${esc(p.nombre)||"—"}</b></td>
+      <td>${esc(p.tel)||"—"}</td>
+      <td>${esc(p.correo)||"—"}</td>
+      <td>${p.etapa}</td>
+      <td>${esc(p.anuncio)||"—"}</td>
+      <td>${esc(p.campana)||"—"}</td>
+      <td>${esc(p.calificacion)||"—"}</td>
+      <td class="num">${p.intentos||0}</td>
+      <td>${p.setter?`<span class="${chipClass(p.setter)}">${p.setter}</span>`:"—"}</td>
+      <td>${p.resultado||"Sin contactar"}</td>
+      <td>${p.notas?`<a onclick="showText('${(p.notas||"").replace(/'/g,"\\'").replace(/\n/g," ")}')" style="cursor:pointer">ver</a>`:"—"}</td>
+    </tr>`).join("")
+      :`<tr><td colspan="13" class="placeholder">Sin registros en este período</td></tr>`)
+    +(ps.length>PIPE_TABLA_TOPE?`<tr><td colspan="13" style="text-align:center;padding:14px"><button class="btn" onclick="verMasPipeTabla()">Ver 300 más · quedan ${ps.length-PIPE_TABLA_TOPE}</button></td></tr>`:"")
+    +`</tbody>`;
+}
+function marcarContactado(id){
+  const p=PIPELINE.find(x=>x._id===id); if(!p)return;
+  p.contactado=true; p.contactadoAt=new Date().toISOString(); p.intentos=(p.intentos||0)+1;
+  if(p.resultado==="Sin contactar") p.resultado="Volver a intentar";
+  dbWrite('pipeline','update',p); saveState(); renderAll();
+}
+function openPipeForm(rec){
+  const edit=!!rec, g=(k,d)=>edit&&rec[k]!=null&&rec[k]!==""?rec[k]:d;
+  const resp=edit&&rec.respuestas?Object.entries(rec.respuestas):[];
+  openDrawer(edit?"🎯 Editar registro":"🎯 Nuevo registro", `
+    <div class="field-row"><div class="field"><label>Fecha</label><input type="date" id="pp_fecha" value="${g('fecha',today())}"></div>
+      <div class="field"><label>Etapa</label>${sel("pp_etapa",ETAPAS,g('etapa',"Inició formulario"))}</div></div>
+    <div class="field"><label>Nombre</label><input id="pp_nombre" value="${g('nombre','')}"></div>
+    <div class="field-row"><div class="field"><label>Teléfono</label><input id="pp_tel" value="${g('tel','')}"></div>
+      <div class="field"><label>Correo</label><input id="pp_correo" value="${g('correo','')}"></div></div>
+    <div class="field-row"><div class="field"><label>Anuncio</label><input id="pp_anuncio" value="${g('anuncio','')}"></div>
+      <div class="field"><label>Campaña</label><input id="pp_campana" value="${g('campana','')}"></div></div>
+    <div class="field"><label>Calificación</label><input id="pp_calif" value="${g('calificacion','')}" placeholder="lo que se ve en las respuestas del formulario"></div>
+    <div class="field-row"><div class="field"><label>Setter</label>${sel("pp_setter",[""].concat(SETTERS),g('setter',""))}</div>
+      <div class="field"><label>Resultado</label>${sel("pp_result",RESULTADOS,g('resultado',"Sin contactar"))}</div></div>
+    <div class="field-row"><div class="field"><label>Intentos de contacto</label><input type="number" id="pp_intentos" value="${g('intentos',0)}"></div>
+      <div class="field"><label>¿Ya lo contactaron?</label>${sel("pp_cont",["No","Sí"],g('contactado',false)?"Sí":"No")}</div></div>
+    <div class="field"><label>Notas</label><textarea id="pp_notas" rows="3">${g('notas','')}</textarea></div>
+    ${resp.length?`<div class="field"><label>Respuestas del formulario</label><div style="font-size:12px;color:var(--texto-2);line-height:1.7">${resp.map(([k,v])=>`<b>${k}:</b> ${v}`).join("<br>")}</div></div>`:""}
+  `,()=>{
+    const nom=val("pp_nombre").trim(), tel=val("pp_tel").trim(), cor=val("pp_correo").trim();
+    if(!nom&&!tel&&!cor){alert("Pon al menos el nombre, el teléfono o el correo.");return false;}
+    const cont=val("pp_cont")==="Sí";
+    const obj={fecha:val("pp_fecha"),etapa:val("pp_etapa"),nombre:nom,tel:tel,correo:cor,
+      anuncio:val("pp_anuncio").trim(),campana:val("pp_campana").trim(),calificacion:val("pp_calif").trim(),
+      setter:val("pp_setter"),resultado:val("pp_result"),intentos:numv("pp_intentos"),
+      contactado:cont,contactadoAt:cont?((edit&&rec.contactadoAt)||new Date().toISOString()):"",
+      notas:val("pp_notas"),respuestas:(edit&&rec.respuestas)||{}};
+    if(edit){ Object.assign(rec,obj); dbWrite('pipeline','update',rec); }
+    else { obj._id="id"+(_idc++)+"_"+Math.random().toString(36).slice(2,7); PIPELINE.push(obj); dbWrite('pipeline','insert',obj); }
+    renderAll();
+  }, edit?()=>{dbWrite('pipeline','delete',rec);delById(PIPELINE,rec._id);renderAll();}:null);
+}
+function editPipe(id){openPipeForm(PIPELINE.find(x=>x._id===id));}
+
+/* ============================================================
+   ADS — lo que gasta la pauta y lo que devuelve
+   El gasto, impresiones, clicks y vistas de landing se cargan de Meta.
+   Los registros y las agendas salen del Pipeline, cruzando por el
+   nombre del anuncio: lo que se escribe aquí tiene que escribirse igual allá.
+   ============================================================ */
+/* ---- de dónde viene cada lead: del propio lead, o del Pipeline cruzando por nombre o correo ---- */
+const FUENTE_SIN = "Sin registro";
+let LEAD_IDX=null, PIPE_IDX=null;
+function idxPut(map,obj,nombre,correo){
+  const c=(correo||"").toLowerCase().trim(); if(c && !map.has("@"+c)) map.set("@"+c,obj);
+  const n=normName(nombre); if(!n) return;
+  if(!map.has(n)) map.set(n,obj);
+  /* Clave de los dos primeros nombres, para que "Beatriz Garcia" cruce con
+     "Beatriz Garcia Alvarez". Si dos personas distintas caen en la misma clave
+     —pasa todo el tiempo con María José, Ana María, José Luis— la clave queda
+     marcada como choque y deja de cruzar con nadie. Antes se la quedaba la
+     primera que llegaba y se llevaba los pagos de la otra. */
+  const w=n.split(" "); if(w.length<2) return;
+  const k="2:"+w[0]+" "+w[1], e=map.get(k);
+  if(!e) map.set(k,{obj:obj,n:n});
+  else if(e.n!==n) e.choque=true;
+}
+function idxGet(map,nombre,correo){
+  const c=(correo||"").toLowerCase().trim(); if(c && map.has("@"+c)) return map.get("@"+c);
+  const n=normName(nombre); if(!n) return null;
+  if(map.has(n)) return map.get(n);
+  const w=n.split(" "); if(w.length<2) return null;
+  const e=map.get("2:"+w[0]+" "+w[1]);
+  if(!e || e.choque) return null;
+  // y uno de los dos nombres tiene que ser el principio del otro, palabra por
+  // palabra: "María José Gil" NO es "María José Soberanes Hernández".
+  const a=e.n.split(" "), b=w, corto=a.length<=b.length?a:b, largo=a.length<=b.length?b:a;
+  return corto.every((x,i)=>x===largo[i]) ? e.obj : null;
+}
+function buildLeadIdx(){ LEAD_IDX=new Map(); LEADS.forEach(l=>idxPut(LEAD_IDX,l,l.nombre,l.correo)); }
+function buildPipeIdx(){ PIPE_IDX=new Map(); PIPELINE.forEach(p=>idxPut(PIPE_IDX,p,p.nombre,p.correo)); }
+function leadDePago(p){ if(!LEAD_IDX)buildLeadIdx(); return idxGet(LEAD_IDX,p.cliente,p.correo); }
+function pipeDeLead(l){ if(!PIPE_IDX)buildPipeIdx(); return idxGet(PIPE_IDX,l.nombre,l.correo); }
+function origenDeLead(l){
+  const pp=pipeDeLead(l)||{};
+  return { anuncio:((l.anuncio||pp.anuncio||"")+"").trim(),
+           campana:((l.campana||pp.campana||"")+"").trim(),
+           fuente:((l.fuente||"")+"").trim()||"Sin fuente" };
+}
+const esDePauta = l => { const o=origenDeLead(l); return !!(o.anuncio||o.campana) || /ads/i.test(o.fuente); };
+
+/* ---- el agregado: una fila por anuncio, por campaña o por embudo ----
+   La plata sale siempre de PAGOS y el proceso siempre de LEADS, como en el
+   resto del CRM. Cada porcentaje se calcula sobre el mismo universo que el
+   paso de arriba, así que ninguno se puede pasar de 100. */
+const CAPT_SIN = {anuncio:"Sin anuncio identificado", campana:"Sin campaña", fuente:"Sin fuente"};
+function captAgg(clave){
+  const SIN=CAPT_SIN[clave];
+  const map=new Map();
+  const get=k=>{ if(!map.has(k)) map.set(k,{clave:k,gasto:0,impr:0,clicks:0,lpv:0,registros:0,agendas:0,asistidas:0,calif:0,ventas:0,facturado:0,cobrado:0}); return map.get(k); };
+
+  if(clave!=="fuente"){
+    adsIn().forEach(a=>{ const k=((a[clave]||"")+"").trim()||SIN; const x=get(k);
+      x.gasto+=+a.gasto||0; x.impr+=+a.impresiones||0; x.clicks+=+a.clicks||0; x.lpv+=+a.lpv||0; });
+    pipeIn().forEach(p=>{ if(p.etapa==="Tocó la landing") return;
+      const k=((p[clave]||"")+"").trim()||SIN; get(k).registros++; });
+  }
+
+  const lis=leadsIn();
+  lis.forEach(l=>{ const o=origenDeLead(l); const k=(o[clave]||"").trim()||SIN; const x=get(k);
+    x.agendas++;
+    if(l.presento==="Sí") x.asistidas++;
+    if(l.presento==="Sí" && l.califica==="Sí") x.calif++; });
+
+  pagosIn().forEach(p=>{ const l=leadDePago(p);
+    const k = l ? ((origenDeLead(l)[clave]||"").trim()||SIN) : (clave==="fuente"?FUENTE_SIN:SIN);
+    const x=get(k); x.cobrado+=usd(p);
+    if(esVenta(p)){ x.ventas++; x.facturado+=priceOf(p)||usd(p); } });
+
+  if(clave==="fuente"){
+    // el Pipeline no guarda el embudo: se saca del lead de esa misma persona
+    pipeIn().forEach(p=>{ if(p.etapa==="Tocó la landing") return;
+      if(!LEAD_IDX) buildLeadIdx();
+      const l=idxGet(LEAD_IDX,p.nombre,p.correo);
+      get(l?origenDeLead(l).fuente:FUENTE_SIN).registros++; });
+    // el gasto de Meta no viene marcado con el embudo: se reparte entre los
+    // embudos de pauta, proporcional a los leads que trajo cada uno
+    const total=adsIn().reduce((a,x)=>a+(+x.gasto||0),0) || gastoAdsPeriodo();
+    const dePauta={}; let n=0;
+    lis.filter(esDePauta).forEach(l=>{ const f=origenDeLead(l).fuente; dePauta[f]=(dePauta[f]||0)+1; n++; });
+    if(total>0 && n>0) Object.keys(dePauta).forEach(f=>{ get(f).gasto = total*dePauta[f]/n; });
+    else if(total>0) get("Sin fuente").gasto = total;
+  }
+  return [...map.values()].sort((a,b)=>(b.gasto-a.gasto)||(b.cobrado-a.cobrado));
+}
+
+/* ---- el embudo de los anuncios, paso a paso ---- */
+function captEmbudo(){
+  const as=adsIn();
+  const impr=as.reduce((a,x)=>a+(+x.impresiones||0),0);
+  const clicks=as.reduce((a,x)=>a+(+x.clicks||0),0);
+  const lpv=as.reduce((a,x)=>a+(+x.lpv||0),0);
+  const gasto=as.reduce((a,x)=>a+(+x.gasto||0),0) || gastoAdsPeriodo();
+  const registros=pipeIn().filter(p=>p.etapa!=="Tocó la landing" && (p.anuncio||p.campana)).length;
+  const lis=leadsIn().filter(esDePauta);
+  const agendas=lis.length;
+  const pres=lis.filter(l=>l.presento==="Sí");
+  const calif=pres.filter(l=>l.califica==="Sí");
+  const cerrados=calif.filter(isClosed).length;
+  const huerfanos=lis.filter(isClosed).length-cerrados;
+  const ventasPago=pagosIn().filter(p=>{ if(!esVenta(p))return false; const l=leadDePago(p); return l&&esDePauta(l); });
+  return {gasto,impr,clicks,lpv,registros,agendas,asistidas:pres.length,calif:calif.length,
+          cierres:cerrados,huerfanos,ventas:ventasPago.length,
+          facturado:ventasPago.reduce((a,p)=>a+(priceOf(p)||usd(p)),0)};
+}
+
+/* ---- los últimos 7 días: lo que se mira para apagar o subirle a un anuncio ---- */
+function capt7dias(){
+  const hoy=new Date();
+  const d=n=>iso(new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-n));
+  const ventana=(desde,hasta)=>{
+    const map=new Map();
+    const get=k=>{ if(!map.has(k)) map.set(k,{clave:k,gasto:0,registros:0,agendas:0,ventas:0}); return map.get(k); };
+    ADS.filter(a=>a.fecha>=desde&&a.fecha<=hasta).forEach(a=>{ get((a.anuncio||"").trim()||CAPT_SIN.anuncio).gasto+=+a.gasto||0; });
+    PIPELINE.filter(p=>p.fecha>=desde&&p.fecha<=hasta&&p.etapa!=="Tocó la landing").forEach(p=>{ get((p.anuncio||"").trim()||CAPT_SIN.anuncio).registros++; });
+    LEADS.filter(l=>l.fecha>=desde&&l.fecha<=hasta).forEach(l=>{ const o=origenDeLead(l); if(!o.anuncio)return; get(o.anuncio).agendas++; });
+    PAGOS.filter(p=>p.fecha>=desde&&p.fecha<=hasta&&esVenta(p)).forEach(p=>{ const l=leadDePago(p); if(!l)return; const o=origenDeLead(l); if(!o.anuncio)return; get(o.anuncio).ventas++; });
+    return map;
+  };
+  const a=ventana(d(6),d(0)), b=ventana(d(13),d(7));
+  return [...a.values()].filter(r=>r.gasto>0||r.registros>0).map(r=>{
+    const prev=b.get(r.clave);
+    const cpl=r.registros?r.gasto/r.registros:null;
+    const cplPrev=(prev&&prev.registros)?prev.gasto/prev.registros:null;
+    return Object.assign({},r,{cpl,cplPrev,delta:(cpl!=null&&cplPrev!=null&&cplPrev>0)?(cpl-cplPrev)/cplPrev:null, gastoPrev:prev?prev.gasto:0});
+  }).sort((x,y)=>y.gasto-x.gasto);
+}
+
+/* ---- maduración: qué devolvió cada mes de inversión, hasta hoy ---- */
+function captMaduracion(){
+  const hoy=new Date(), out=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(hoy.getFullYear(),hoy.getMonth()-i,1);
+    const desde=iso(new Date(d.getFullYear(),d.getMonth(),1)), hasta=iso(new Date(d.getFullYear(),d.getMonth()+1,0));
+    const mesKey=desde.slice(0,7);
+    let gasto=ADS.filter(a=>a.fecha>=desde&&a.fecha<=hasta).reduce((a,x)=>a+(+x.gasto||0),0);
+    if(!gasto) gasto=(CONFIG.gastosAds||[]).filter(g=>g.mes===mesKey).reduce((a,g)=>a+(+g.monto||0),0);
+    // los leads de pauta que entraron ese mes, y TODO lo que han pagado desde entonces
+    const suyos=LEADS.filter(l=>l.fecha>=desde&&l.fecha<=hasta&&esDePauta(l));
+    const claves=new Set(suyos.map(l=>normName(l.nombre)).filter(Boolean));
+    let facturado=0,cobrado=0,ventas=0;
+    PAGOS.forEach(p=>{ const l=leadDePago(p); if(!l)return; if(!claves.has(normName(l.nombre)))return;
+      cobrado+=usd(p); if(esVenta(p)){ventas++; facturado+=priceOf(p)||usd(p);} });
+    out.push({mes:mesKey, etiqueta:MESES_ES[d.getMonth()]+(d.getFullYear()!==hoy.getFullYear()?" "+String(d.getFullYear()).slice(2):""),
+      gasto,facturado,cobrado,ventas,leads:suyos.length,
+      roas:gasto?facturado/gasto:null, madurando:i===0});
+  }
+  return out;
+}
+
+/* ---- cuánto tarda la gente en comprar desde que entra ---- */
+function captTardan(){
+  const dias=[];
+  PAGOS.filter(esVenta).forEach(p=>{ const l=leadDePago(p); if(!l||!l.fecha||!p.fecha)return;
+    const d=Math.round((new Date(p.fecha)-new Date(l.fecha))/864e5); if(d>=0&&d<400) dias.push(d); });
+  if(!dias.length) return null;
+  dias.sort((a,b)=>a-b);
+  const med=dias[Math.floor(dias.length/2)];
+  const en7=dias.filter(d=>d<=7).length, de8a30=dias.filter(d=>d>7&&d<=30).length, mas30=dias.filter(d=>d>30).length;
+  return {n:dias.length, mediana:med, en7, de8a30, mas30, pctTarde:(dias.length-en7)/dias.length};
+}
+
+/* ============================================================
+   CAPTACIÓN — render
+   ============================================================ */
+const CAPT_TABS=[["dinero","El dinero"],["embudo","Embudo"],["embudos","Qué embudo funciona"],["tablas","Campañas y anuncios"],["maduracion","Maduración"]];
+let CAPT_TAB="dinero";
+function setCaptTab(t){ CAPT_TAB=t; renderAds(); }
+function renderCaptChips(){
+  const c=document.getElementById("captChips"); if(!c)return;
+  c.innerHTML=CAPT_TABS.map(([k,n])=>`<button class="gr-chip ${k===CAPT_TAB?'on':''}" onclick="setCaptTab('${k}')">${n}</button>`).join("");
+  document.querySelectorAll("#view-ads .capt-blk").forEach(b=>b.classList.toggle("hidden", b.dataset.capt!==CAPT_TAB));
+}
+const capPaso=(cls,ti,vl,cv,co)=>`<div class="cap-p ${cls}"><div class="ti">${ti}</div><div class="vl">${vl}</div><div class="cv">${cv||"&nbsp;"}</div>${co?`<div class="co">${co}</div>`:""}</div>`;
+const fNum = n => (+n||0).toLocaleString("en-US");
+
+function renderCaptDinero(){
+  const e=captEmbudo();
+  const pagos=pagosIn();
+  const cash=pagos.reduce((a,p)=>a+usd(p),0);
+  const benef=e.facturado-e.gasto;
+  const g=document.getElementById("captDinero"); if(!g)return;
+  g.innerHTML =
+    kpiCard("Inversión","💸","rosa","cd_inv")+
+    kpiCard("Facturado por la pauta","📈","verde","cd_fact")+
+    kpiCard("Cash de todo el período","💰","verde","cd_cash")+
+    kpiCard("Beneficio de la pauta","🧮","morado","cd_ben")+
+    kpiCard("ROAS","🚀","info","cd_roas");
+  const set=(id,v,sub)=>{const x=document.getElementById(id); if(x){x.innerHTML=v; if(sub){const d=document.createElement("div");d.className="sub";d.innerHTML=sub;x.parentElement.appendChild(d);} }};
+  set("cd_inv",fUSD(e.gasto));
+  set("cd_fact",fUSD(e.facturado),e.ventas+" venta"+(e.ventas===1?"":"s")+" de pauta");
+  set("cd_cash",fUSD(cash),"todos los embudos, no solo la pauta");
+  set("cd_ben",fUSD(benef),"facturado de pauta menos inversión");
+  set("cd_roas",e.gasto?fX(e.facturado/e.gasto):"—",e.gasto?("en cash "+(e.gasto?fX(cash/e.gasto):"—")):"");
+
+  // qué mirar hoy
+  const av=[]; const porAnuncio=captAgg("anuncio");
+  const gastaSinVender=porAnuncio.filter(r=>r.gasto>=50&&r.ventas===0).sort((a,b)=>b.gasto-a.gasto);
+  if(gastaSinVender.length){ const t=gastaSinVender[0];
+    av.push(`<div class="aviso">🚨 <div><b>${escH(t.clave)}</b> lleva ${fUSD(t.gasto)} sin una sola venta (${t.registros||0} registro${t.registros===1?"":"s"}, ${t.agendas||0} agenda${t.agendas===1?"":"s"}). ${gastaSinVender.length>1?"Y hay "+(gastaSinVender.length-1)+" anuncio"+(gastaSinVender.length>2?"s":"")+" más en la misma.":""}</div></div>`); }
+  const sinAgenda=porAnuncio.filter(r=>r.gasto>=50&&r.registros>=5&&r.agendas===0);
+  if(sinAgenda.length) av.push(`<div class="aviso">📵 <div>${sinAgenda.length} anuncio${sinAgenda.length>1?"s traen":" trae"} registros que no agendan: ${sinAgenda.slice(0,3).map(r=>escH(r.clave)).join(", ")}. Eso es setting, no pauta.</div></div>`);
+  const sinCruce=porAnuncio.find(r=>r.clave===CAPT_SIN.anuncio);
+  if(sinCruce&&sinCruce.registros){ const tot=porAnuncio.reduce((a,r)=>a+r.registros,0);
+    av.push(`<div class="aviso">🔗 <div>${sinCruce.registros} de ${tot} registros llegaron sin el nombre del anuncio. Sus ventas no se pueden repartir entre anuncios: el enlace de cada anuncio tiene que llevar el nombre del anuncio.</div></div>`); }
+  if(e.huerfanos>0) av.push(`<div class="aviso">⚠️ <div>${e.huerfanos} cierre${e.huerfanos>1?"s":""} de pauta sin llamada presentada o sin calificar. Hasta que la closer complete esos dos campos, no entran al embudo.</div></div>`);
+  if(!av.length) av.push(`<div class="aviso ok">✅ <div>Nada que mirar hoy. Ningún anuncio gasta sin traer llamadas, ninguno trae gente que no agenda, y no hay cierres sin llamada marcada.</div></div>`);
+  document.getElementById("captAlertas").innerHTML=av.join("");
+
+  // los últimos 7 días
+  const sem=capt7dias();
+  const t7=document.getElementById("tblCapt7");
+  if(t7) t7.innerHTML =
+    `<thead><tr><th>Anuncio</th><th class="num">Gasto 7 días</th><th class="num">Registros</th><th class="num">CPL</th><th class="num">vs los 7 anteriores</th><th class="num">Agendas</th><th class="num">Ventas</th></tr></thead><tbody>`+
+    (sem.length?sem.map(r=>`<tr>
+      <td><b>${escH(r.clave)}</b></td>
+      <td class="num">${fUSD(r.gasto)}</td>
+      <td class="num">${r.registros||"—"}</td>
+      <td class="num">${r.cpl!=null?fUSD(r.cpl):"—"}</td>
+      <td class="num">${r.delta!=null?(r.delta>0.15?`<span class="bad">↑ ${fPct(r.delta)}</span>`:(r.delta<-0.15?`<span style="color:#2f7a3c;font-weight:650">↓ ${fPct(Math.abs(r.delta))}</span>`:"igual")):(r.gastoPrev?"—":"<span style='color:var(--texto-2)'>nuevo</span>")}</td>
+      <td class="num">${r.agendas||"—"}</td>
+      <td class="num">${r.ventas||"—"}</td></tr>`).join("")
+      :`<tr><td colspan="7" class="placeholder">Sin gasto ni registros en los últimos 7 días</td></tr>`)+`</tbody>`;
+
+  // podio de embudos
+  const fu=captAgg("fuente").filter(r=>r.facturado>0).sort((a,b)=>b.facturado-a.facturado);
+  const totF=fu.reduce((a,r)=>a+r.facturado,0);
+  const pill=document.getElementById("captPodioPill"); if(pill)pill.textContent=STATE.desde+" → "+STATE.hasta;
+  document.getElementById("captPodio").innerHTML = fu.length
+    ? fu.slice(0,4).map((r,i)=>`<div class="mini"><div class="ti">${i===0?"El que más factura":(i+1)+"º"}</div><div class="nm">${escH(r.clave)}</div><div class="vl">${fUSD(r.facturado)}</div><div class="cv">${totF?fPct(r.facturado/totF):"—"} de lo facturado · ${r.ventas} venta${r.ventas===1?"":"s"} · ${fUSD(r.cobrado)} cobrado</div>${r.gasto?`<div class="cv">${fUSD(r.gasto)} invertido · ROAS ${fX(r.facturado/r.gasto)}</div>`:`<div class="cv">sin inversión repartida</div>`}</div>`).join("")
+    : `<div class="cv" style="color:var(--texto-2);font-size:13px">Todavía no hay ventas cruzadas a un embudo en este período.</div>`;
+}
+
+function renderCaptEmbudoViz(){
+  const e=captEmbudo();
+  const p=document.getElementById("captPasosPill"); if(p)p.textContent=STATE.desde+" → "+STATE.hasta;
+  const meta=document.getElementById("captPasosMeta"); if(!meta)return;
+  meta.innerHTML =
+    capPaso("meta","Impresiones",fNum(e.impr),e.impr?fUSDc(e.gasto/e.impr*1000)+" CPM":"&nbsp;","")+
+    capPaso("meta","Clics en el enlace",fNum(e.clicks),e.impr?fPct(e.clicks/e.impr)+" CTR":"&nbsp;",e.clicks?fUSDc(e.gasto/e.clicks)+" por clic":"")+
+    capPaso("meta","Visitas a la landing",fNum(e.lpv),e.clicks?fPct(e.lpv/e.clicks)+" llegan":"&nbsp;",e.lpv?fUSDc(e.gasto/e.lpv)+" por visita":"")+
+    capPaso("meta","Registros",fNum(e.registros),e.lpv?fPct(e.registros/e.lpv)+" se registran":"&nbsp;",e.registros?fUSD(e.gasto/e.registros)+" por registro":"");
+  document.getElementById("captPasosCrm").innerHTML =
+    capPaso("crm","Agendas",fNum(e.agendas),e.registros?fPct(e.agendas/e.registros)+" agendan":"&nbsp;",e.agendas?fUSD(e.gasto/e.agendas)+" por agenda":"")+
+    capPaso("crm","Llamadas asistidas",fNum(e.asistidas),e.agendas?fPct(e.asistidas/e.agendas)+" show":"&nbsp;",e.asistidas?fUSD(e.gasto/e.asistidas)+" por asistida":"")+
+    capPaso("crm","Calificadas presentadas",fNum(e.calif),e.asistidas?fPct(e.calif/e.asistidas)+" califican":"&nbsp;","")+
+    capPaso("crm","Ventas nuevas",fNum(e.ventas),e.calif?fPct(e.cierres/e.calif)+" cierran":"&nbsp;",e.ventas?fUSD(e.gasto/e.ventas)+" CAC":"");
+  document.getElementById("captPasosNota").innerHTML =
+    "Las impresiones, los clics y las visitas salen de lo que se carga de Meta en «Campañas y anuncios». Los registros salen del Pipeline. Las agendas, las asistidas y las calificadas salen de CRM Agendas, contando solo los leads de pauta. Las ventas y el CAC salen de Registro de Pagos, que es de donde sale toda la plata del CRM. Cada porcentaje es contra el paso de arriba."+
+    (e.huerfanos>0?`<br><span class="bad">${e.huerfanos} cierre${e.huerfanos>1?"s":""} de pauta no entra${e.huerfanos>1?"n":""} al embudo: les falta presentó o califica.</span>`:"")+
+    (e.cierres!==e.ventas?`<br>El CRM marca ${e.cierres} cierre${e.cierres===1?"":"s"} de pauta y Pagos tiene ${e.ventas} venta${e.ventas===1?"":"s"}. Si la diferencia se queda, falta cargar un pago o sobra un cierre.`:"");
+}
+
+function captTabla(id,rows,etiqueta){
+  const el=document.getElementById(id); if(!el)return;
+  const tot=rows.reduce((a,r)=>({gasto:a.gasto+r.gasto,registros:a.registros+r.registros,agendas:a.agendas+r.agendas,
+    asistidas:a.asistidas+r.asistidas,ventas:a.ventas+r.ventas,facturado:a.facturado+r.facturado,cobrado:a.cobrado+r.cobrado}),
+    {gasto:0,registros:0,agendas:0,asistidas:0,ventas:0,facturado:0,cobrado:0});
+  const fila=(r,esTot)=>`<tr${esTot?' class="tot-row"':''}>
+    <td><b>${escH(r.clave)}</b></td>
+    <td class="num">${r.gasto?fUSD(r.gasto):"—"}</td>
+    <td class="num">${tot.gasto&&r.gasto?fPct(r.gasto/tot.gasto):"—"}</td>
+    <td class="num">${r.registros||"—"}${r.registros&&r.gasto?`<div class="cv" style="font-size:11px;color:var(--texto-2)">${fUSD(r.gasto/r.registros)}</div>`:""}</td>
+    <td class="num">${r.agendas||"—"}${r.agendas&&r.gasto?`<div class="cv" style="font-size:11px;color:var(--texto-2)">${fUSD(r.gasto/r.agendas)}</div>`:""}</td>
+    <td class="num">${r.asistidas||"—"}${r.agendas?`<div class="cv" style="font-size:11px;color:var(--texto-2)">show ${fPct(r.asistidas/r.agendas)}</div>`:""}</td>
+    <td class="num">${r.ventas||"—"}${r.ventas&&r.gasto?`<div class="cv" style="font-size:11px;color:var(--texto-2)">CAC ${fUSD(r.gasto/r.ventas)}</div>`:""}</td>
+    <td class="num">${r.facturado?fUSD(r.facturado):"—"}${r.cobrado?`<div class="cv" style="font-size:11px;color:var(--texto-2)">${fUSD(r.cobrado)} cobrado</div>`:""}</td>
+    <td class="num">${r.gasto&&r.facturado?fX(r.facturado/r.gasto):"—"}</td></tr>`;
+  el.innerHTML=`<thead><tr><th>${etiqueta}</th><th class="num">Inversión</th><th class="num">% del total</th><th class="num">Registros</th><th class="num">Agendas</th><th class="num">Asistidas</th><th class="num">Ventas</th><th class="num">Facturado</th><th class="num">ROAS</th></tr></thead><tbody>`+
+    (rows.length?rows.map(r=>fila(r,false)).join("")+fila(Object.assign({clave:"TOTAL"},tot),true)
+      :`<tr><td colspan="9" class="placeholder">Sin nada cargado en este período</td></tr>`)+`</tbody>`;
+}
+
+function renderCaptFuentes(){
+  const rows=captAgg("fuente").filter(r=>r.gasto||r.agendas||r.cobrado);
+  captTabla("tblCaptFuente",rows,"Embudo");
+  document.getElementById("captFuenteNota").innerHTML =
+    "El embudo de cada lead es su fuente en CRM Agendas. La inversión de Meta no viene marcada con el embudo, así que se reparte entre los embudos de pauta proporcional a los leads que trajo cada uno: por eso el ROAS de un embudo no es el ROAS de la cuenta de Meta. Los pagos cuyo cliente no aparece en ningún lead caen en «"+FUENTE_SIN+"»: eso también dice qué tan bien se está cargando la agenda.";
+
+  // los más baratos de cada paso
+  const conMuestra=(r,n)=>r>=n;
+  const mejor=(campo,sel,txt,fmt,asc)=>{
+    const c=rows.filter(sel).sort((a,b)=>asc?campo(a)-campo(b):campo(b)-campo(a));
+    if(!c.length) return `<div class="mini"><div class="ti">${txt}</div><div class="nm" style="color:var(--texto-2)">Sin ganador</div><div class="cv">todavía no hay con qué compararlos</div></div>`;
+    const r=c[0];
+    return `<div class="mini"><div class="ti">${txt}</div><div class="nm">${escH(r.clave)}</div><div class="vl">${fmt(r)}</div><div class="cv">${r.agendas} agenda${r.agendas===1?"":"s"} · ${r.asistidas} asistida${r.asistidas===1?"":"s"} · ${r.ventas} venta${r.ventas===1?"":"s"}</div><div class="mu ${conMuestra(r.agendas,10)?"ok":""}">${conMuestra(r.agendas,10)?"muestra suficiente":"poca muestra"}</div></div>`;
+  };
+  document.getElementById("captBaratos").innerHTML =
+    mejor(r=>r.gasto/r.agendas, r=>r.gasto>0&&r.agendas>0, "Coste por agenda", r=>fUSD(r.gasto/r.agendas), true)+
+    mejor(r=>r.asistidas/r.agendas, r=>r.agendas>0, "Show rate", r=>fPct(r.asistidas/r.agendas), false)+
+    mejor(r=>r.gasto/r.asistidas, r=>r.gasto>0&&r.asistidas>0, "Coste por asistida", r=>fUSD(r.gasto/r.asistidas), true)+
+    mejor(r=>r.gasto/r.ventas, r=>r.gasto>0&&r.ventas>0, "CAC", r=>fUSD(r.gasto/r.ventas), true);
+}
+
+function renderCaptMaduracion(){
+  const ms=captMaduracion();
+  const max=Math.max(1,...ms.map(m=>Math.max(m.facturado,m.gasto)));
+  document.getElementById("captMaduracion").innerHTML = ms.map(m=>{
+    const rec=m.gasto?m.facturado/m.gasto:null;
+    return `<div class="mad-row">
+      <div class="mad-m">${m.etiqueta}${m.madurando?' <span class="pill" style="padding:2px 7px;font-size:10px">madurando</span>':''}</div>
+      <div class="mad-bar"><div class="mad-f" style="width:${Math.min(100,m.facturado/max*100)}%"></div>
+        <div class="mad-c" style="width:${Math.min(100,m.cobrado/max*100)}%"></div>
+        <div class="mad-n">${fUSD(m.facturado)} · ${fUSD(m.cobrado)} cobrado</div></div>
+      <div class="mad-x">${m.gasto?`<b>${rec>=1?fX(rec):fX(rec||0)}</b><div class="cv" style="font-size:11px;color:var(--texto-2)">${fUSD(m.gasto)} invertido</div>`:'<span style="color:var(--texto-2)">sin inversión</span>'}</div></div>`;
+  }).join("");
+  document.getElementById("captMadNota").innerHTML =
+    "Cada barra es el mes en que se <b>invirtió</b>, no el mes en que entró la plata: lo que ves es lo que han comprado hasta hoy los leads que llegaron ese mes. La parte oscura es lo que ya está cobrado. El número de la derecha es cuántos dólares volvieron por cada dólar invertido. El mes en curso siempre va a estar bajo: sus leads todavía no terminaron de comprar.";
+
+  const t=captTardan();
+  const c=document.getElementById("captTardan");
+  if(!t){ c.innerHTML='<div class="cv" style="font-size:13px;color:var(--texto-2)">Todavía no hay ventas con su lead cruzado por nombre. En cuanto el nombre del pago se escriba igual que el del lead, este bloque se llena solo.</div>'; document.getElementById("captTardanNota").innerHTML=""; return; }
+  c.innerHTML =
+    `<div class="mini"><div class="ti">La mitad compra antes de</div><div class="vl">${t.mediana} día${t.mediana===1?"":"s"}</div><div class="cv">de ${t.n} ventas con lead cruzado</div></div>`+
+    `<div class="mini"><div class="ti">En 7 días · lo que Meta ve</div><div class="vl">${t.en7}</div><div class="cv">${fPct(t.en7/t.n)} de las ventas</div></div>`+
+    `<div class="mini"><div class="ti">De 8 a 30 días</div><div class="vl">${t.de8a30}</div><div class="cv">${fPct(t.de8a30/t.n)}</div></div>`+
+    `<div class="mini"><div class="ti">Más de 30 días</div><div class="vl">${t.mas30}</div><div class="cv">${fPct(t.mas30/t.n)}</div></div>`;
+  document.getElementById("captTardanNota").innerHTML =
+    `${fPct(t.pctTarde)} de las ventas llegan después de los 7 días, o sea cuando Meta ya no las cuenta como del anuncio. Por eso el ROAS del Administrador de anuncios siempre va a salir más bajo que este.`;
+}
+
+function adsKPIs(){
+  const as=adsIn(), k=pipeKPIs();
+  const gasto=as.reduce((a,x)=>a+(+x.gasto||0),0);
+  const impresiones=as.reduce((a,x)=>a+(+x.impresiones||0),0);
+  const clicks=as.reduce((a,x)=>a+(+x.clicks||0),0);
+  const lpv=as.reduce((a,x)=>a+(+x.lpv||0),0);
+  const cash=pagosIn().reduce((a,p)=>a+usd(p),0);
+  const gastoReal=gasto||gastoAdsPeriodo();
+  return {gasto:gastoReal, impresiones, clicks, lpv, cash,
+    cpm: impresiones?gasto/impresiones*1000:null,
+    ctr: impresiones?clicks/impresiones:null,
+    cpc: clicks?gasto/clicks:null,
+    cplpv: lpv?gasto/lpv:null,
+    registros:k.inicio, agendas:k.agendo,
+    cpl:k.cpl, cpa:k.cpa,
+    roas: gastoReal?cash/gastoReal:null};
+}
+function renderAdsTablas(){
+  const k=adsKPIs();
+  const pill=document.getElementById("adsGastoPill");
+  if(pill) pill.textContent="Inversión: "+fUSD(k.gasto)+"   ·   Cash Collected: "+fUSD(k.cash);
+  document.getElementById("adsKpis").innerHTML =
+    kpiCard("Inversión","💸","rosa","a_gasto")+
+    kpiCard("CPM","📡","info","a_cpm")+
+    kpiCard("CTR","🖱","info","a_ctr")+
+    kpiCard("CPC","💵","info","a_cpc")+
+    kpiCard("Costo por registro","✍️","morado","a_cpl")+
+    kpiCard("Costo por agenda","📅","verde","a_cpa")+
+    kpiCard("Registros / Agendas","📊","morado","a_regs")+
+    kpiCard("ROAS sobre cash","🚀","verde","a_roas");
+  const set=(id,v)=>{const e=document.getElementById(id); if(e)e.innerHTML=v;};
+  set("a_gasto",fUSD(k.gasto));
+  set("a_cpm",k.cpm!=null?fUSDc(k.cpm):"—");
+  set("a_ctr",k.ctr!=null?fPct(k.ctr):"—");
+  set("a_cpc",k.cpc!=null?fUSDc(k.cpc):"—");
+  set("a_cpl",k.cpl!=null?fUSD(k.cpl):"—");
+  set("a_cpa",k.cpa!=null?fUSD(k.cpa):"—");
+  set("a_regs",k.registros+" / "+k.agendas);
+  set("a_roas",k.roas!=null?fX(k.roas):"—");
+
+  captTabla("tblAdsAnuncio",captAgg("anuncio").filter(r=>r.gasto||r.registros||r.ventas||r.agendas),"Anuncio");
+  captTabla("tblAdsCampana",captAgg("campana").filter(r=>r.gasto||r.registros||r.ventas||r.agendas),"Campaña");
+
+  const dias=adsIn().slice().sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
+  document.getElementById("tblAdsDias").innerHTML=
+    `<thead><tr><th></th><th>Fecha</th><th>Campaña</th><th>Conjunto</th><th>Anuncio</th><th class="num">Gasto</th><th class="num">Impr.</th><th class="num">Clicks</th><th class="num">Vistas landing</th></tr></thead><tbody>`+
+    (dias.length?dias.map(a=>`<tr>
+      <td class="act"><button class="icon-btn" title="Editar" onclick="editAds('${a._id}')">✏️</button></td>
+      <td>${a.fecha}</td><td>${escH(a.campana)||"—"}</td><td>${escH(a.conjunto)||"—"}</td>
+      <td><b>${escH(a.anuncio)||"—"}</b></td>
+      <td class="num">${fUSD(a.gasto)}</td><td class="num">${a.impresiones||"—"}</td>
+      <td class="num">${a.clicks||"—"}</td><td class="num">${a.lpv||"—"}</td></tr>`).join("")
+      :`<tr><td colspan="9" class="placeholder">Sin días cargados en este período</td></tr>`)+`</tbody>`;
+}
+
+function renderAds(){
+  renderCaptChips();
+  if(CAPT_TAB==="dinero") renderCaptDinero();
+  else if(CAPT_TAB==="embudo") renderCaptEmbudoViz();
+  else if(CAPT_TAB==="embudos") renderCaptFuentes();
+  else if(CAPT_TAB==="tablas") renderAdsTablas();
+  else if(CAPT_TAB==="maduracion") renderCaptMaduracion();
+}
+
+/* ============================================================
+   NOTAS POST LLAMADA — lo que entra solo desde Fathom
+   No hay pestaña de llamadas: las llamadas se ven donde se trabajan, que es
+   el lead. La función /api/fathom le pega a cada lead el link de la grabación
+   y las notas post llamada, y de ahí salen el link de la columna "Link
+   llamada" y este botón.
+   ============================================================ */
+function verNotasLead(id){
+  const l=LEADS.find(x=>x._id===id); if(!l||!l.notasLlamada)return;
+  const txt=escH(l.notasLlamada).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+  openDrawer("📝 Notas de la llamada", `
+    <div style="font-size:12px;color:var(--texto-2);margin-bottom:14px">${escH(l.nombre||"")} · ${escH(l.fechaLlamada||l.fechaAgenda||l.fecha||"")} · ${escH(l.closer||"sin closer")}${l.linkLlamada?` · <a href="${escH(l.linkLlamada)}" target="_blank" rel="noopener">ver la grabación ↗</a>`:""}</div>
+    <div class="ll-notas">${txt}</div>
+  `, ()=>true, null);
+}
+
+function openAdsForm(rec){
+  const edit=!!rec, g=(k,d)=>edit&&rec[k]!=null&&rec[k]!==""?rec[k]:d;
+  openDrawer(edit?"📣 Editar día de pauta":"📣 Cargar día de pauta", `
+    <div style="font-size:12px;color:var(--texto-2);margin-bottom:14px">Una fila por día y por anuncio, como lo da Meta. El nombre del anuncio tiene que escribirse igual que en el Pipeline, o el cruce no sale.</div>
+    <div class="field"><label>Fecha</label><input type="date" id="ad_fecha" value="${g('fecha',today())}"></div>
+    <div class="field-row"><div class="field"><label>Campaña</label><input id="ad_campana" value="${g('campana','')}"></div>
+      <div class="field"><label>Conjunto</label><input id="ad_conjunto" value="${g('conjunto','')}"></div></div>
+    <div class="field"><label>Anuncio</label><input id="ad_anuncio" value="${g('anuncio','')}"></div>
+    <div class="field-row"><div class="field"><label>Gasto ($)</label><input type="number" step="any" id="ad_gasto" value="${g('gasto',0)}"></div>
+      <div class="field"><label>Impresiones</label><input type="number" id="ad_impr" value="${g('impresiones',0)}"></div></div>
+    <div class="field-row"><div class="field"><label>Clicks</label><input type="number" id="ad_clicks" value="${g('clicks',0)}"></div>
+      <div class="field"><label>Vistas de landing</label><input type="number" id="ad_lpv" value="${g('lpv',0)}"></div></div>
+  `,()=>{
+    const gasto=numv("ad_gasto");
+    if(!val("ad_fecha")){alert("Pon la fecha.");return false;}
+    if(!gasto){alert("Pon el gasto del día.");return false;}
+    const obj={fecha:val("ad_fecha"),campana:val("ad_campana").trim(),conjunto:val("ad_conjunto").trim(),
+      anuncio:val("ad_anuncio").trim(),gasto:gasto,impresiones:numv("ad_impr"),clicks:numv("ad_clicks"),lpv:numv("ad_lpv")};
+    if(edit){ Object.assign(rec,obj); dbWrite('ads','update',rec); }
+    else { obj._id="id"+(_idc++)+"_"+Math.random().toString(36).slice(2,7); ADS.push(obj); dbWrite('ads','insert',obj); }
+    renderAll();
+  }, edit?()=>{dbWrite('ads','delete',rec);delById(ADS,rec._id);renderAll();}:null);
+}
+function editAds(id){openAdsForm(ADS.find(x=>x._id===id));}
+
+/* ============================================================
+   ORQUESTACIÓN
+   ============================================================ */
+let currentView="home";
+function renderActiveHeavy(){
+  switch(currentView){
+    case "leaderboards": renderLeaderboard(); break;
+    case "closers": renderClosers(); break;
+    case "agendas": renderAgendas(); break;
+    case "setters": renderSetters(); break;
+    case "pagos": renderPagos(); break;
+    case "cuotas": renderCuotas(); break;
+    case "pipeline": renderPipeline(); break;
+    case "ads": renderAds(); break;
+    case "config": renderAdsEditor(); renderTeamEditor(); break;
+  }
+}
+function renderAll(){
+  deriveTeam();
+  PAID_IDX=null; // recomputar cruce lead↔pago (finanzas)
+  LEAD_FUENTE=null; // recomputar cruce pago↔fuente del lead (anillos)
+  LEAD_IDX=null; PIPE_IDX=null; // recomputar cruces de captación (lead↔pago, lead↔pipeline)
+  renderDashboard();       // landing liviano (KPIs + top tablas chicas)
+  renderGraficos();        // anillos, embudo, cash del año, mensual y ranking
+  renderActiveHeavy();     // render perezoso: solo la vista pesada activa
+  staggerCards();
+}
+// pequeña animación: entrada escalonada de las KPI cards visibles
+function staggerCards(){
+  document.querySelectorAll(".view:not(.hidden) .kpi").forEach((c,i)=>{
+    c.style.animation="none";c.offsetHeight;
+    c.style.animation=`cardIn .4s var(--ease) both`;c.style.animationDelay=(i*55)+"ms";
+  });
+}
+function setPeriod(preset,fromCustom){
+  STATE.preset=preset;
+  if(preset!=="Personalizado"){
+    const r=periodRange(preset);
+    STATE.desde=r.desde;STATE.hasta=r.hasta;
+  }else if(!fromCustom){
+    // mantener fechas actuales
+  }
+  // sync inputs
+  ["dDesde"].forEach(id=>document.getElementById(id).value=STATE.desde);
+  document.getElementById("dHasta").value=STATE.hasta;
+  // sync all period selects + pills
+  ["periodSelect","periodSelect2","periodSelect3","periodSelect4","periodSelect5","periodSelect6","periodSelect7","periodSelect8"].forEach(id=>{const e=document.getElementById(id);if(e)e.value=preset;});
+  const pillTxt=`${STATE.desde} → ${STATE.hasta}`;
+  ["periodPill","periodPill2","periodPill3","periodPill4","periodPill5","periodPill6","periodPill7","periodPill8"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=pillTxt;});
+  renderAll();
+}
+
+/* INIT */
+function init(){
+  if(sb){
+    subscribeRealtime();   // tiempo real: cambios de otros se reflejan solos
+  }else{
+    loadState();           // modo local: datos guardados en este navegador
+    ensureIds();
+  }
+  // poblar selects de período
+  ["periodSelect","periodSelect2","periodSelect3","periodSelect4","periodSelect5","periodSelect6","periodSelect7","periodSelect8"].forEach(id=>{
+    const e=document.getElementById(id);if(!e)return;
+    e.innerHTML=PRESETS.map(p=>`<option ${p===STATE.preset?'selected':''}>${p}</option>`).join("");
+    e.onchange=()=>setPeriod(e.value);
+  });
+  document.getElementById("dDesde").onchange=e=>{STATE.desde=e.target.value;setPeriod("Personalizado",true);};
+  document.getElementById("dHasta").onchange=e=>{STATE.hasta=e.target.value;setPeriod("Personalizado",true);};
+  document.getElementById("cfgTC").value=CONFIG.tipoCambio;
+  renderAdsEditor();
+
+  // nav
+  const titles={home:"📊 Dashboard",pipeline:"🎯 Pipeline",ads:"📣 Captación",leaderboards:"🏆 Métricas",closers:"👤 Closers",agendas:"📋 CRM Agendas",setters:"📞 Setters",pagos:"💰 Registro de Pagos",cuotas:"💸 Cuotas",config:"⚙️ Config"};
+  document.querySelectorAll(".navitem").forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll(".navitem").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      const v=btn.dataset.view;
+      currentView=v;
+      document.querySelectorAll(".view").forEach(s=>s.classList.add("hidden"));
+      const sec=document.getElementById("view-"+v);
+      sec.classList.remove("hidden");
+      renderActiveHeavy();   // render perezoso de la vista que se abre
+      // re-trigger animation
+      sec.style.animation="none";sec.offsetHeight;sec.style.animation="";
+      document.getElementById("viewTitle").textContent=titles[v];
+      staggerCards();
+    };
+  });
+
+  setPeriod("Este año");
+  if(sb){ loadAll(); }   // trae datos de la nube y re-renderiza en tiempo real
+  else {                 // modo local: no hay nada que esperar, y hay que decirlo
+    const av=document.getElementById("cargando"); if(av) av.style.display="none";
+    const ft=document.getElementById("brandFoot"); if(ft) ft.textContent="Modo local · guarda en este navegador";
+  }
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Content OS</title>
+<link id="brandFavicon" rel="icon" type="image/svg+xml" href="">
+<style>
+/* ============================================================
+   CONTENT OS — Apple style · tema naranja
+   ============================================================ */
+:root{
+  --rojo:#007AFF;        /* color de la marca */
+  --rojo-2:#479FFF;      /* naranja claro para gradientes */
+  --rojo-suave:#FFEDD5;
+  --rojo-tint:rgba(0,122,255,.08);
+  --blanco:#FFFFFF;
+  --gris-claro:#F5F5F7;
+  --negro:#1D1D1F;
+  --texto-2:#6E6E73;
+  --borde:#E5E5EA;
+  --verde:#C8E6C9;
+  --verde-txt:#2e6b31;
+  --amarillo:#FFF3C4;
+  --amarillo-txt:#8a6d00;
+  --azul:#D6E9FB;
+  --azul-txt:#1d5c96;
+  --morado-c:#E9DDFB;
+  --morado-txt:#5e3ca5;
+  --naranja:#FFE3C4;
+  --naranja-txt:#9a5b00;
+  --rosa-c:#FBDDEB;
+  --rosa-txt:#a5326e;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.04);
+  --shadow-md:0 4px 20px rgba(0,122,255,.15);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.12);
+  --ease:cubic-bezier(.4,0,.2,1);
+  --r:18px;
+  --r-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Trebuchet MS,sans-serif;
+  background:var(--gris-claro);
+  color:var(--negro);
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  min-height:100vh;
+}
+/* ---------- SIDEBAR ---------- */
+#sidebar{
+  width:236px;flex-shrink:0;
+  background:var(--blanco);
+  border-right:1px solid var(--borde);
+  display:flex;flex-direction:column;
+  padding:22px 14px;gap:4px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 16px}
+.brand .logo{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--rojo),var(--rojo-2));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-md);
+}
+.brand .title{font-size:14px;font-weight:750;line-height:1.15}
+.brand .sub{font-size:11px;color:var(--texto-2);font-weight:500}
+.navlbl{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#a5a5ab;font-weight:750;padding:12px 12px 4px}
+.navitem{
+  display:flex;align-items:center;gap:11px;
+  padding:9px 12px;border-radius:var(--r-sm);
+  font-size:13.5px;font-weight:550;color:var(--texto-2);
+  cursor:pointer;border:none;background:none;text-align:left;width:100%;
+  transition:all .18s var(--ease);
+}
+.navitem .ico{font-size:16px;width:22px;text-align:center}
+.navitem:hover{background:var(--gris-claro);color:var(--negro)}
+.navitem.active{
+  background:linear-gradient(135deg,var(--rojo-suave),var(--rojo-tint));
+  color:var(--negro);font-weight:700;box-shadow:var(--shadow-sm);
+}
+.sidebar-foot{margin-top:auto;font-size:11px;color:var(--texto-2);padding:12px 8px 4px;line-height:1.5}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.dot.on{background:#34C759}.dot.off{background:#c7c7cc}
+/* ---------- MAIN ---------- */
+#main{flex:1;min-width:0;overflow-x:hidden}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 32px;border-bottom:1px solid var(--borde);
+  background:rgba(255,255,255,.72);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:20;
+}
+.topbar h1{font-size:20px;font-weight:750;display:flex;gap:10px;align-items:center;letter-spacing:-.3px}
+.topbar .who{font-size:13px;color:var(--texto-2);display:flex;gap:10px;align-items:center}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--rojo),var(--rojo-2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:750;color:#fff;box-shadow:var(--shadow-sm)}
+.view{padding:26px 32px 60px;animation:viewIn .22s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view.hidden{display:none}
+/* ---------- GENERIC ---------- */
+.section-h{font-size:16px;font-weight:750;margin:26px 0 12px;display:flex;gap:9px;align-items:center;letter-spacing:-.2px}
+.section-h:first-child{margin-top:0}
+.section-h .hint{font-size:12px;font-weight:500;color:var(--texto-2);margin-left:4px}
+.card{background:var(--blanco);border:1px solid var(--borde);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow-x:auto;overflow-y:hidden;margin-bottom:18px}
+.card-h{padding:14px 18px;font-size:14px;font-weight:750;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card-h .sub{font-size:12px;font-weight:500;color:var(--texto-2)}
+.card-b{padding:18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--borde);vertical-align:top}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--texto-2);font-weight:750;background:var(--gris-claro);white-space:nowrap}
+tbody tr{transition:background .15s var(--ease);cursor:pointer}
+tbody tr:hover{background:var(--rojo-tint)}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{padding:34px;text-align:center;color:var(--texto-2);font-size:13px}
+.empty .big{font-size:34px;display:block;margin-bottom:8px}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--gris-claro);color:var(--texto-2);white-space:nowrap}
+.chip.c-red{background:var(--rojo-suave);color:#9A3412}
+.chip.c-green{background:var(--verde);color:var(--verde-txt)}
+.chip.c-yellow{background:var(--amarillo);color:var(--amarillo-txt)}
+.chip.c-blue{background:var(--azul);color:var(--azul-txt)}
+.chip.c-purple{background:var(--morado-c);color:var(--morado-txt)}
+.chip.c-orange{background:var(--naranja);color:var(--naranja-txt)}
+.chip.c-pink{background:var(--rosa-c);color:var(--rosa-txt)}
+.chip.c-gray{background:#ececef;color:#6e6e73}
+/* buttons */
+.btn{
+  font-family:inherit;font-size:13px;font-weight:650;
+  padding:9px 16px;border-radius:11px;border:none;cursor:pointer;
+  background:var(--gris-claro);color:var(--negro);
+  transition:all .18s var(--ease);display:inline-flex;align-items:center;gap:7px;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.btn.primary{background:linear-gradient(135deg,var(--rojo),var(--rojo-2));color:#fff;box-shadow:var(--shadow-md)}
+.btn.danger{background:#fff0f0;color:#c22}
+.btn.sm{padding:6px 12px;font-size:12px;border-radius:9px}
+.btn.ghost{background:transparent;border:1px solid var(--borde)}
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.kpi{
+  background:var(--blanco);border:1px solid var(--borde);border-radius:var(--r);
+  padding:16px 18px;box-shadow:var(--shadow-sm);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease);
+  animation:cardIn .35s var(--ease) both;position:relative;overflow:hidden;
+}
+.kpi:hover{transform:scale(1.02);box-shadow:var(--shadow-md)}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kpi .lbl{font-size:11.5px;color:var(--texto-2);font-weight:650;display:flex;gap:7px;align-items:center;margin-bottom:9px}
+.kpi .val{font-size:28px;font-weight:800;letter-spacing:-.8px}
+.kpi .sub{font-size:11px;color:var(--texto-2);margin-top:3px}
+.kpi .icobub{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.kpi.a-red{background:linear-gradient(135deg,#fff,#fff7ed);border-color:#fed7aa}
+.kpi.a-green{background:linear-gradient(135deg,#fff,#f4fbf4);border-color:#cfe9d0}
+.kpi.a-blue{background:linear-gradient(135deg,#fff,#f3f9fe);border-color:#cfe5f7}
+.kpi.a-yellow{background:linear-gradient(135deg,#fff,#fffbef);border-color:#f0e3b0}
+.kpi.a-purple{background:linear-gradient(135deg,#fff,#faf6ff);border-color:#e0d2f5}
+.kpi.a-orange{background:linear-gradient(135deg,#fff,#fff8f0);border-color:#f5ddc0}
+/* filter bar */
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--blanco);border:1px solid var(--borde);border-radius:var(--r);padding:12px 16px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+.filterbar label{font-size:12px;font-weight:650;color:var(--texto-2)}
+select,input[type=date],input[type=number],input[type=text],input[type=url],textarea{
+  font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid var(--borde);
+  border-radius:10px;background:var(--blanco);color:var(--negro);outline:none;
+  transition:border .2s var(--ease),box-shadow .2s var(--ease);
+}
+select:focus,input:focus,textarea:focus{border-color:var(--rojo);box-shadow:0 0 0 3px rgba(0,122,255,.13)}
+textarea{width:100%;resize:vertical;min-height:74px;line-height:1.5}
+/* week board */
+.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.day-cell{background:var(--blanco);border:1px solid var(--borde);border-radius:var(--r-sm);padding:11px 12px;min-height:92px;box-shadow:var(--shadow-sm);min-width:0;overflow:hidden}
+.day-cell.today{border-color:var(--rojo);box-shadow:0 0 0 3px rgba(0,122,255,.12)}
+.day-cell .d{font-size:11px;font-weight:750;color:var(--texto-2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px;display:flex;justify-content:space-between}
+.day-cell .item{font-size:11px;font-weight:600;padding:4px 8px;border-radius:7px;margin-bottom:4px;background:var(--rojo-tint);color:#9A3412;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.day-cell .item.hist{background:var(--azul);color:var(--azul-txt)}
+/* estrategia blocks */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:1100px){.grid2,.grid3{grid-template-columns:1fr}}
+.block-edit{width:100%;border:1px dashed transparent;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.6;color:var(--negro);background:transparent;transition:all .2s var(--ease);white-space:pre-wrap;min-height:40px;cursor:text}
+.block-edit:hover{border-color:var(--borde);background:var(--gris-claro)}
+.block-edit:focus{outline:none;border:1px solid var(--rojo);background:#fff;box-shadow:0 0 0 3px rgba(0,122,255,.10)}
+.block-edit:empty:before{content:attr(data-ph);color:#b6b6bc}
+.social-head{display:flex;align-items:center;gap:10px;font-weight:750;font-size:14.5px}
+.mini-lbl{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.5px;color:var(--texto-2);margin:14px 0 4px;display:flex;gap:6px;align-items:center}
+.mini-lbl:first-child{margin-top:0}
+/* modal */
+#modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);z-index:90;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px}
+#modal-bg.open{display:flex}
+#modal{background:var(--blanco);border-radius:22px;box-shadow:var(--shadow-lg);width:100%;max-width:640px;animation:modalIn .25s var(--ease)}
+@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+#modal .m-h{padding:20px 24px 12px;font-size:17px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#modal .m-b{padding:6px 24px 10px;display:grid;gap:13px;min-width:0}
+#modal .m-f{padding:14px 24px 22px;display:flex;justify-content:space-between;gap:10px}
+.f-row{display:grid;gap:5px;min-width:0}
+.f-row>label{font-size:12px;font-weight:700;color:var(--texto-2)}
+/* los selects con opciones largas (ángulos de la matriz) no pueden empujar el modal */
+.f-row select,.f-row input,.f-row textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;text-overflow:ellipsis}
+.f-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;min-width:0}
+@media(max-width:600px){.f-2col{grid-template-columns:1fr}}
+.chips-pick{display:flex;flex-wrap:wrap;gap:7px}
+.chips-pick .pick{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid var(--borde);background:var(--blanco);cursor:pointer;transition:all .15s var(--ease)}
+.chips-pick .pick.on{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.x-close{border:none;background:var(--gris-claro);width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer;color:var(--texto-2)}
+/* vigia */
+.subtabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.subtab{padding:8px 16px;border-radius:999px;font-size:13px;font-weight:650;border:1px solid var(--borde);background:var(--blanco);cursor:pointer;color:var(--texto-2);transition:all .18s var(--ease)}
+.subtab.active{background:var(--negro);color:#fff;border-color:var(--negro)}
+.acc-card{border:1px solid var(--borde);border-radius:var(--r-sm);padding:14px 16px;display:flex;align-items:center;gap:12px;background:var(--blanco);transition:all .2s var(--ease)}
+.acc-card:hover{box-shadow:var(--shadow-sm)}
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.analysis{border:1px solid var(--borde);border-radius:var(--r);background:var(--blanco);margin-bottom:14px;overflow:hidden}
+.analysis .a-h{padding:14px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer;flex-wrap:wrap}
+.analysis .a-h:hover{background:var(--gris-claro)}
+.analysis .a-b{padding:0 18px 16px;display:none}
+.analysis.open .a-b{display:block}
+.field-pair{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:8px 0;border-bottom:1px dashed var(--borde);font-size:13px}
+.field-pair b{color:var(--texto-2);font-size:12px;text-transform:uppercase;letter-spacing:.3px;font-weight:750}
+.transcript{background:var(--gris-claro);border-radius:12px;padding:14px;font-size:12.5px;line-height:1.6;max-height:260px;overflow-y:auto;white-space:pre-wrap;margin-top:10px}
+.date-group{font-size:13px;font-weight:800;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.date-group .line{flex:1;height:1px;background:var(--borde)}
+/* funnel */
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ref-card{background:var(--blanco);border:1px solid var(--borde);border-radius:var(--r);padding:18px;box-shadow:var(--shadow-sm);cursor:pointer;transition:all .2s var(--ease)}
+.ref-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.ref-card .nm{font-weight:800;font-size:15px;margin-bottom:2px}
+.ref-card .nic{font-size:12px;color:var(--texto-2);margin-bottom:10px}
+.funnel-flow{display:flex;flex-direction:column;gap:0;margin:8px 0}
+.f-stage{display:flex;gap:13px;align-items:flex-start}
+.f-stage .rail{display:flex;flex-direction:column;align-items:center;width:34px;flex-shrink:0}
+.f-stage .bubble{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--rojo),var(--rojo-2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:var(--shadow-sm);z-index:1}
+.f-stage .stem{width:2px;flex:1;background:var(--borde);min-height:18px}
+.f-stage .stg-body{flex:1;padding:0 0 20px}
+.f-stage .stg-card{background:var(--blanco);border:1px solid var(--borde);border-radius:var(--r-sm);padding:12px 15px;box-shadow:var(--shadow-sm)}
+.f-stage .stg-t{font-weight:750;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.f-stage .stg-d{font-size:12.5px;color:var(--texto-2);margin-top:4px;line-height:1.5;white-space:pre-wrap}
+.stage-actions{display:flex;gap:4px;margin-left:auto}
+.icon-btn{border:none;background:transparent;cursor:pointer;font-size:13px;color:#b6b6bc;padding:3px 5px;border-radius:6px}
+.icon-btn:hover{background:var(--gris-claro);color:var(--negro)}
+/* misc */
+.link-a{color:var(--rojo);font-weight:650;text-decoration:none;font-size:12.5px}
+.link-a:hover{text-decoration:underline}
+.progress-wrap{background:var(--gris-claro);border-radius:999px;height:8px;overflow:hidden;min-width:70px}
+.progress{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--rojo),var(--rojo-2));transition:width .6s var(--ease)}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--negro);color:#fff;font-size:13px;font-weight:650;padding:12px 22px;border-radius:999px;box-shadow:var(--shadow-lg);z-index:99;transition:transform .3s var(--ease);pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.tag-mgr{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.tag-mgr .tg{display:inline-flex;align-items:center;gap:6px;background:var(--gris-claro);padding:5px 8px 5px 12px;border-radius:999px;font-size:12px;font-weight:650}
+.tag-mgr .tg button{border:none;background:#dcdce0;border-radius:50%;width:16px;height:16px;font-size:9px;cursor:pointer;color:#555}
+/* ---------- IA CHAT ---------- */
+#ia-fab{
+  position:fixed;right:26px;bottom:26px;z-index:80;
+  width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--rojo),var(--rojo-2));color:#fff;font-size:26px;
+  box-shadow:0 8px 28px rgba(0,122,255,.4);
+  transition:transform .2s var(--ease);
+  display:flex;align-items:center;justify-content:center;
+}
+#ia-fab:hover{transform:scale(1.08)}
+#ia-panel{
+  position:fixed;top:0;right:-460px;width:440px;max-width:96vw;height:100vh;z-index:85;
+  background:var(--blanco);border-left:1px solid var(--borde);
+  box-shadow:-12px 0 40px rgba(0,0,0,.12);
+  display:flex;flex-direction:column;
+  transition:right .28s var(--ease);
+}
+#ia-panel.open{right:0}
+#ia-panel .ia-h{
+  padding:16px 20px;border-bottom:1px solid var(--borde);
+  display:flex;align-items:center;gap:11px;
+  background:linear-gradient(135deg,#fff5f5,#fff);
+}
+#ia-panel .ia-h .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--rojo),var(--rojo-2));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:var(--shadow-sm)}
+#ia-panel .ia-h .t{font-size:14px;font-weight:800}
+#ia-panel .ia-h .s{font-size:11px;color:var(--texto-2)}
+#ia-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.ia-msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word;animation:cardIn .25s var(--ease)}
+.ia-msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--rojo),var(--rojo-2));color:#fff;border-bottom-right-radius:5px}
+.ia-msg.ia{align-self:flex-start;background:var(--gris-claro);border-bottom-left-radius:5px}
+.ia-msg.sys{align-self:center;background:transparent;color:var(--texto-2);font-size:11.5px;text-align:center;padding:2px}
+.ia-msg .m-actions{margin-top:8px;display:flex;gap:6px}
+.ia-msg .m-actions button{border:none;background:rgba(0,0,0,.06);border-radius:8px;font-size:10.5px;font-weight:700;padding:4px 9px;cursor:pointer;color:var(--texto-2)}
+.ia-msg .m-actions button:hover{background:rgba(0,0,0,.12);color:var(--negro)}
+#ia-quick{display:flex;gap:7px;padding:0 18px 8px;flex-wrap:wrap}
+#ia-quick button{border:1px solid var(--borde);background:var(--blanco);border-radius:999px;font-size:11.5px;font-weight:650;padding:6px 12px;cursor:pointer;color:var(--texto-2);transition:all .15s var(--ease)}
+#ia-quick button:hover{border-color:var(--rojo);color:var(--rojo)}
+#ia-input-row{padding:12px 16px 16px;border-top:1px solid var(--borde);display:flex;gap:9px;align-items:flex-end}
+#ia-input{flex:1;min-height:42px;max-height:130px;resize:none}
+#ia-send{width:42px;height:42px;border-radius:12px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--rojo),var(--rojo-2));color:#fff;font-size:17px;flex-shrink:0;box-shadow:var(--shadow-sm)}
+#ia-send:disabled{opacity:.5;cursor:default}
+.ia-typing{display:inline-flex;gap:4px;padding:4px 0}
+.ia-typing span{width:7px;height:7px;border-radius:50%;background:#c7c7cc;animation:blink 1.2s infinite}
+.ia-typing span:nth-child(2){animation-delay:.2s}
+.ia-typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@media(max-width:900px){
+  body{flex-direction:column}
+  #sidebar{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:12px}
+  .brand{padding-bottom:6px}
+  .navlbl{display:none}
+  .navitem{width:auto}
+  .view{padding:18px 16px 50px}
+  .topbar{padding:14px 16px}
+  .week-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field-pair{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<nav id="sidebar">
+  <div class="brand">
+    <div class="logo" id="brandLogo"><span id="brandInitial" style="color:#fff;font-weight:800;font-size:15px">A</span></div>
+    <div><div class="title" id="brandName">Content OS</div><div class="sub" id="brandSub">&nbsp;</div></div>
+  </div>
+  <a href="/" style="display:block;margin:0 10px 6px;padding:8px 10px;font-size:13px;color:inherit;text-decoration:none;opacity:.75">← Tablero</a>
+  <div class="navlbl">General</div>
+  <button class="navitem active" data-view="dash"><span class="ico">🏠</span>Dashboard</button>
+  <button class="navitem" data-view="estrategia"><span class="ico">🧭</span>Estrategia de Marca</button>
+  <div class="navlbl">Producción</div>
+  <button class="navitem" data-view="corto"><span class="ico">🗂</span>Contenido Corto</button>
+  <button class="navitem" data-view="youtube" style="display:none"><span class="ico">▶️</span>Contenido en YouTube</button>
+  <button class="navitem" data-view="historias"><span class="ico">📲</span>Historias</button>
+  <button class="navitem" data-view="ideas"><span class="ico">💡</span>Ideas & Hooks</button>
+  <button class="navitem" data-view="recursos"><span class="ico">📂</span>Cápsula de Recursos</button>
+  <div class="navlbl">Inteligencia</div>
+  <button class="navitem" data-view="vigia"><span class="ico">🔭</span>Vigía de Contenido</button>
+  <button class="navitem" data-view="funnel"><span class="ico">🕵️</span>Funnel Hacking</button>
+  <div class="navlbl">Sistema</div>
+  <button class="navitem" data-view="config"><span class="ico">⚙️</span>Config</button>
+  <div class="sidebar-foot">
+    <span id="db-status"><span class="dot off"></span>Modo local</span>
+  </div>
+</nav>
+
+<!-- ================= MAIN ================= -->
+<div id="main">
+  <div class="topbar">
+    <h1 id="view-title">🏠 Dashboard</h1>
+    <div class="who"><span id="today-lbl"></span><div class="avatar" id="brandAvatar">C</div></div>
+  </div>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view" id="view-dash"></section>
+
+  <!-- ============ ESTRATEGIA ============ -->
+  <section class="view hidden" id="view-estrategia"></section>
+
+  <!-- ============ CONTENIDO CORTO ============ -->
+  <section class="view hidden" id="view-corto"></section>
+  <section class="view hidden" id="view-youtube"></section>
+
+  <!-- ============ HISTORIAS ============ -->
+  <section class="view hidden" id="view-historias"></section>
+
+  <!-- ============ IDEAS ============ -->
+  <section class="view hidden" id="view-ideas"></section>
+
+  <!-- ============ RECURSOS ============ -->
+  <section class="view hidden" id="view-recursos"></section>
+
+  <!-- ============ VIGÍA ============ -->
+  <section class="view hidden" id="view-vigia"></section>
+
+  <!-- ============ FUNNEL HACKING ============ -->
+  <section class="view hidden" id="view-funnel"></section>
+
+  <!-- ============ CONFIG ============ -->
+  <section class="view hidden" id="view-config"></section>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div id="modal-bg"><div id="modal">
+  <div class="m-h"><span id="m-title"></span><button class="x-close" onclick="closeModal()">✕</button></div>
+  <div class="m-b" id="m-body"></div>
+  <div class="m-f">
+    <button class="btn danger" id="m-del" style="display:none">🗑 Eliminar</button>
+    <span style="flex:1"></span>
+    <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn primary" id="m-save">💾 Guardar</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ================= IA DE CONTENIDO ================= -->
+<button id="ia-fab" onclick="toggleIA()" title="IA de Contenido">🧠</button>
+<div id="ia-panel">
+  <div class="ia-h">
+    <div class="logo">🧠</div>
+    <div style="flex:1">
+      <div class="t">IA de Contenido</div>
+      <div class="s" id="ia-ctx-lbl">Tu estrategia cargada</div>
+    </div>
+    <button class="x-close" onclick="toggleIA()">✕</button>
+  </div>
+  <div id="ia-msgs"></div>
+  <div id="ia-quick"></div>
+  <div id="ia-input-row">
+    <textarea id="ia-input" placeholder="Hablá con la IA: guiones, hooks, ángulos, historias, links…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendIA()}"></textarea>
+    <button id="ia-send" onclick="sendIA()">➤</button>
+  </div>
+</div>
+
+<script src="/api/config"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   CONFIG SUPABASE  ←←← PEGÁ ACÁ LOS DATOS DE TU PROYECTO
+   Si quedan vacíos, la app funciona 100% en modo local
+   (localStorage de este navegador).
+   ============================================================ */
+/* ============================================================
+   MARCA DEL CLIENTE  <<< PERSONALIZAR ACA (o pedirselo a Claude)
+   ============================================================ */
+const _C = window.TABLERO_CFG || {};
+const BRAND = {
+  cliente:  _C.nombre || "Mi negocio",
+  marca:    _C.nombre || "Mi negocio",
+  subtitulo:"Content OS",
+  color:    _C.color || "#0a84ff",
+  inicial:  ((_C.nombre || "M").trim()[0] || "M").toUpperCase(),
+  logoSVG:  '',
+  favicon:  '',
+};
+window.addEventListener("DOMContentLoaded",function(){
+  try{
+    document.title = BRAND.marca + ((BRAND.cliente && BRAND.cliente!=="tu marca" && BRAND.marca.toLowerCase().indexOf(BRAND.cliente.toLowerCase())<0) ? " · "+BRAND.cliente : "");
+    if(BRAND.color) document.documentElement.style.setProperty("--rojo", BRAND.color);
+    var set=function(id,txt){var el=document.getElementById(id); if(el) el.textContent=txt;};
+    set("brandName",BRAND.marca); set("brandSub",BRAND.subtitulo||" ");
+    set("brandInitial",BRAND.inicial); set("brandAvatar",BRAND.inicial);
+    var lg=document.getElementById("brandLogo");
+    if(lg && BRAND.logoSVG) lg.innerHTML=BRAND.logoSVG;
+    var av=document.getElementById("brandAvatar");
+    if(av && BRAND.logoSVG) av.innerHTML=BRAND.logoSVG.replace('width="23" height="23"','width="17" height="17"');
+    var fav=document.getElementById("brandFavicon");
+    var favSVG = BRAND.favicon || ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="'+BRAND.color+'"/><text x="50" y="68" font-size="52" font-weight="800" font-family="Arial" fill="#fff" text-anchor="middle">'+BRAND.inicial+'</text></svg>');
+    if(fav) fav.href="data:image/svg+xml,"+encodeURIComponent(favSVG);
+  }catch(e){}
+});
+
+const SUPABASE_URL = (window.TABLERO_CFG||{}).url || "";
+const SUPABASE_ANON_KEY = (window.TABLERO_CFG||{}).key || "";
+/* Con Supabase conectado guarda en la nube (tablas os_plantilla_items y os_plantilla_config);
+   sin Supabase, guarda en este navegador. */
+const USAR_NUBE = true;
+const sb = (USAR_NUBE && SUPABASE_URL && window.supabase)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+/* Se entra con la misma sesión del tablero. */
+if(sb) sb.auth.getSession().then(function(r){ if(!r.data.session) location.replace("/"); });
+
+
+/* ============================================================
+   ESTADO
+   ITEMS: todas las colecciones viven acá con {id, tipo, data}
+   CONFIG: estrategia (idea núcleo, redes) + listas editables
+   ============================================================ */
+const STORE_KEY = "plantilla_content_os_v1";
+// Semilla de tu marca: se carga una sola vez, si el navegador (o la nube) está vacío
+const SEED_ITEMS = [];
+let ITEMS = [];
+
+/* Estrategia precargada de tu marca (sale de los datos del cliente). Lo que no se sabe va como [por llenar]. */
+const SEED_CONFIG = {"idea_nucleo": {"idea": "", "mensaje": "", "pitch": ""}, "distribucion": {"problema": "", "solucion": "", "producto": "", "otros": ""}, "identidad": {"posicionamiento": "", "pilares": "", "rasgos": "", "estilo": "", "estetica": "", "musica": "", "referentes": "", "lenguaje": ""}, "comunicacion": {"principios": "", "fortalezas": "", "debilidades": "", "enemigo": "", "piedras": ""}, "avatar": {"perfiles": "", "situacion": "", "dolores": "", "objetivos": "", "objeciones": "", "tension": ""}, "redes": [{"red": "Instagram", "objetivo_red": "", "objetivo_cuenta": "", "avatar": "", "comunicacion": "", "destacadas": "", "formatos": "", "volumen": ""}], "semanas": ["NOV 4", "DIC 1", "DIC 2", "DIC 3", "DIC 4", "ENE 1", "ENE 2", "ENE 3", "ENE 4"], "creadores": [], "sembrado": true};
+const EMPTY_CONFIG = {"idea_nucleo": {"idea": "", "mensaje": "", "pitch": ""}, "distribucion": {"problema": "", "solucion": "", "producto": "", "otros": ""}, "identidad": {"posicionamiento": "", "pilares": "", "rasgos": "", "estilo": "", "estetica": "", "musica": "", "referentes": "", "lenguaje": ""}, "comunicacion": {"principios": "", "fortalezas": "", "debilidades": "", "enemigo": "", "piedras": ""}, "avatar": {"perfiles": "", "situacion": "", "dolores": "", "objetivos": "", "objeciones": "", "tension": ""}, "redes": [{"red": "Instagram", "objetivo_red": "", "objetivo_cuenta": "", "avatar": "", "comunicacion": "", "destacadas": "", "formatos": "", "volumen": ""}], "semanas": ["NOV 4", "DIC 1", "DIC 2", "DIC 3", "DIC 4", "ENE 1", "ENE 2", "ENE 3", "ENE 4"], "creadores": [], "sembrado": true};
+function defaultConfig(){ return Object.assign({cliente: BRAND.cliente}, JSON.parse(JSON.stringify(SEED_CONFIG))); }
+function emptyConfig(){ return Object.assign({cliente: BRAND.cliente}, JSON.parse(JSON.stringify(EMPTY_CONFIG))); }
+let CONFIG = defaultConfig();
+
+/* Catálogos (idénticos al Notion de referencia) */
+const CAT_MATRIZ   = ["🔴 Problema","🟢 Solución","🔵 Producto","🟡 Otros"];
+const RELEVANCIA   = ["MUY ALTA","ALTA","MEDIA","BAJA"];
+const FMT_SUGERIDO = ["Talking Head", "Clip de Long Form", "Formato Pregunta", "Pantalla Verde"];
+const FMT_IDEAS    = ["Carrusel","Broll","Talking Head","Fotos en Video","Clip de Long Form","Conjunto de Clips","Foto con Copy","Improvisado","Clip Podcast","Historias de IG"];
+const FMT_CORTO = ["Producto en mano", "Panel de ventas en pantalla", "Pantalla dividida", "Detrás de cámara", "Antes y después", "Extracto de llamada", "Lifestyle", "Talking Head", "Talking Head cámara pro", "Selfie", "Explicativo", "Grabación de pantalla", "Clip Horizontal", "Clip de Long Form", "B-roll", "Testimonio", "Carrusel", "Foto con copy", "Reply to Comment", "Q&A Box", "Situacional", "POV", "Reacción"];
+const FMT_YT       = ["Clase / Valor", "Tutorial", "Caso de estudio", "Detrás del negocio", "Demo del producto", "Vlog / Lifestyle", "Entrevista / Podcast", "Análisis en vivo", "Documental", "Reacción", "Q&A", "Short"];
+const ACCIONABLES  = ["Testimonios/Producto","WN","HR","Poll","CTA","Q & A","Libre","Evento"];
+const DIAS         = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const ESTADOS_POST = ["💭 Idea","✍️ Guionado","🎬 Grabado","✂️ Editado","✅ Publicado"];
+const PLATAFORMAS  = ["YouTube","Instagram","TikTok","Facebook"];
+const FMT_VIGIA    = ["Directo a cámara","Entrevista","POV","Reacción","Lista","Vlog / Lifestyle","Tutorial","Storytelling","Clip Podcast","Otro"];
+const CANALES_FUNNEL = ["YouTube","Instagram","TikTok","Facebook","Ads","Clippers","Landing","VSL / Masterclass","Webinar","Lead Magnet","Email","WhatsApp","Comunidad / Skool","Llamada de venta","Low Ticket","High Ticket","Otro"];
+const TIPOS_OBS    = ["YouTube video","Reel","Historia","Post","TikTok","Ad","Email","Landing / Funnel","Otro"];
+
+const CHIP_COLORS = {}; // asignación estable de colores a chips
+const PALETTE = ["c-red","c-green","c-blue","c-purple","c-orange","c-pink","c-yellow","c-gray"];
+function chipClass(v){
+  if(!v) return "c-gray";
+  const fixed = {"🔴 Problema":"c-red","🟢 Solución":"c-green","🔵 Producto":"c-blue","🟡 Otros":"c-yellow",
+    "MUY ALTA":"c-green","ALTA":"c-yellow","MEDIA":"c-orange","BAJA":"c-red",
+    "Usado":"c-green","NO usado":"c-red","YouTube":"c-red","Instagram":"c-pink","TikTok":"c-gray","Facebook":"c-blue",
+    "💭 Idea":"c-gray","✍️ Guionado":"c-yellow","🎬 Grabado":"c-orange","✂️ Editado":"c-blue","✅ Publicado":"c-green"};
+  if(fixed[v]) return fixed[v];
+  if(!(v in CHIP_COLORS)){
+    let h=0; for(const ch of v) h=(h*31+ch.charCodeAt(0))>>>0;
+    CHIP_COLORS[v]=PALETTE[h%PALETTE.length];
+  }
+  return CHIP_COLORS[v];
+}
+function chip(v){ return v?`<span class="chip ${chipClass(v)}">${esc(v)}</span>`:""; }
+function clipTxt(s,n=60){ s=s||""; return s.length>n?s.slice(0,n)+"…":s; }
+
+/* ---------- Logos SVG de redes ---------- */
+function logoSVG(net,size=16){
+  const s=size;
+  const L={
+    Instagram:`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><defs><linearGradient id="ig${s}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FD5"/><stop offset=".5" stop-color="#FF543E"/><stop offset="1" stop-color="#C837AB"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#ig${s})"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.3" fill="#fff"/></svg>`,
+    YouTube:`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FF0000"/><path d="M9.5 7.8 L16.5 12 L9.5 16.2 Z" fill="#fff"/></svg>`,
+    Facebook:`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#1877F2"/><path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.2-1.4 1.4-1.4h1.5V5.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2h-2.4V14h2.4v7Z" fill="#fff"/></svg>`,
+    TikTok:`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#000"/><path d="M15.5 5c.3 1.8 1.4 2.9 3.2 3.1v2.3c-1.2 0-2.3-.4-3.2-1v4.9c0 3-2 4.8-4.6 4.8-2.5 0-4.4-1.8-4.4-4.2 0-2.5 2-4.3 4.7-4.2v2.4c-1.3-.2-2.4.6-2.4 1.8 0 1.1.9 1.9 2 1.9 1.3 0 2.3-.9 2.3-2.6V5h2.4Z" fill="#fff"/></svg>`,
+    WhatsApp:`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#25D366"/><path d="M12 5.5a6.4 6.4 0 0 0-5.5 9.7L5.5 18.5l3.4-.9A6.4 6.4 0 1 0 12 5.5Zm3.6 8.9c-.2.5-1 .9-1.4.9-.4.1-.8.1-1.3-.1-2.1-.8-3.5-2.9-3.6-3-.1-.2-.9-1.2-.9-2.2 0-1 .6-1.5.8-1.7.2-.2.4-.2.6-.2h.4c.1 0 .3 0 .4.4l.6 1.5c0 .1.1.3 0 .4l-.3.4-.3.4c-.1.1-.2.2-.1.4.1.2.6 1 1.3 1.6.9.8 1.6 1 1.9 1.1.2.1.3.1.4-.1l.6-.7c.1-.2.3-.2.5-.1l1.4.7c.2.1.3.1.4.2 0 .1 0 .5-.2 1Z" fill="#fff"/></svg>`
+  };
+  return L[net]||`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#8E8E93"/><path d="M9 15l6-6M9.5 9H15v5.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+}
+function canalIcon(c){
+  if(["YouTube","Instagram","TikTok","Facebook","WhatsApp"].includes(c)) return logoSVG(c,15);
+  const E={"Ads":"📣","Clippers":"✂️","Landing":"🛬","VSL / Masterclass":"🎥","Webinar":"🖥️","Lead Magnet":"🧲","Email":"✉️","Comunidad / Skool":"👥","Llamada de venta":"📞","Low Ticket":"🎟️","High Ticket":"💎"};
+  return `<span style="font-size:14px">${E[c]||"🔗"}</span>`;
+}
+
+/* ============================================================
+   PERSISTENCIA — local (localStorage) o nube (Supabase)
+   ============================================================ */
+/* 1 dic: esto guardaba solo en el navegador, asi que lo que escribia uno no
+   lo veia nadie mas y se perdia al cambiar de equipo. Ahora va al servidor
+   (/api/estado) y el navegador queda nada mas como respaldo por si falla la
+   red. El guardado se agrupa: muchos cambios seguidos mandan una sola vez. */
+let SERVIDOR_OK = false, _tGuardar = null, _guardando = false;
+
+function marcaEstado(txt, ok){
+  const e = document.getElementById("db-status");
+  if(e) e.innerHTML = '<span class="dot'+(ok?' on':'')+'"></span>'+txt;
+}
+function saveLocal(){
+  if(sb) return;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({items:ITEMS, config:CONFIG})); }catch(e){}
+  if(!SERVIDOR_OK) return;
+  clearTimeout(_tGuardar);
+  _tGuardar = setTimeout(guardarServidor, 700);
+}
+async function guardarServidor(){
+  if(_guardando){ clearTimeout(_tGuardar); _tGuardar = setTimeout(guardarServidor, 700); return; }
+  _guardando = true;
+  try{
+    const r = await fetch("/api/estado", { method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({items:ITEMS, config:CONFIG}) });
+    marcaEstado(r.ok ? "Guardado" : "Sin guardar", r.ok);
+  }catch(e){ marcaEstado("Sin guardar", false); }
+  _guardando = false;
+}
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    ITEMS = d.items||[];
+    CONFIG = Object.assign(defaultConfig(), d.config||{});
+  }catch(e){}
+}
+async function loadServidor(){
+  try{
+    const r = await fetch("/api/estado", {cache:"no-store"});
+    if(!r.ok) return false;
+    const j = await r.json();
+    SERVIDOR_OK = !!j.guarda;
+    if(j.estado && Array.isArray(j.estado.items)){
+      ITEMS = j.estado.items;
+      CONFIG = Object.assign(defaultConfig(), j.estado.config||{});
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+async function loadCloud(){
+  const [it, cf] = await Promise.all([
+    sb.from("os_plantilla_items").select("*").order("created_at",{ascending:true}),
+    sb.from("os_plantilla_config").select("*").eq("id",1).maybeSingle()
+  ]);
+  if(it.error||cf.error){ toast("⚠️ Error conectando a Supabase — reviso keys/tablas"); console.error(it.error||cf.error); return; }
+  ITEMS = (it.data||[]).map(r=>({id:r.id, tipo:r.tipo, data:r.data, created_at:r.created_at}));
+  if(cf.data && cf.data.data) CONFIG = Object.assign(defaultConfig(), cf.data.data);
+  else await sb.from("os_plantilla_config").upsert({id:1, data:CONFIG});
+}
+function subscribeCloud(){
+  sb.channel("content-os-plantilla")
+    .on("postgres_changes",{event:"*",schema:"public",table:"os_plantilla_items"}, async ()=>{ await loadCloud(); render(); })
+    .on("postgres_changes",{event:"*",schema:"public",table:"os_plantilla_config"}, async ()=>{ await loadCloud(); render(); })
+    .subscribe();
+}
+async function saveConfig(){
+  if(sb){ await sb.from("os_plantilla_config").upsert({id:1, data:CONFIG}); }
+  else saveLocal();
+}
+function uid(){ return (crypto.randomUUID)?crypto.randomUUID():("id-"+Date.now()+"-"+Math.floor(Math.random()*1e6)); }
+async function addItem(tipo,data){
+  const it = {id:uid(), tipo, data, created_at:new Date().toISOString()};
+  ITEMS.push(it);
+  if(sb){ const {error} = await sb.from("os_plantilla_items").insert({id:it.id,tipo,data}); if(error){console.error(error);toast("⚠️ No se pudo guardar en la nube");} }
+  else saveLocal();
+  return it;
+}
+async function updItem(id,data){
+  const it = ITEMS.find(x=>x.id===id); if(!it) return;
+  it.data = data;
+  if(sb){ const {error} = await sb.from("os_plantilla_items").update({data}).eq("id",id); if(error){console.error(error);toast("⚠️ No se pudo actualizar en la nube");} }
+  else saveLocal();
+}
+async function delItem(id){
+  ITEMS = ITEMS.filter(x=>x.id!==id);
+  if(sb){ await sb.from("os_plantilla_items").delete().eq("id",id); }
+  else saveLocal();
+}
+function byTipo(t){ return ITEMS.filter(x=>x.tipo===t); }
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function iso(d){ const x=d||new Date(); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); }
+function fmtDate(s){ if(!s) return "—"; const [y,m,d]=s.split("-"); return `${d}/${m}/${y}`; }
+function weekBounds(ref){
+  const d = ref?new Date(ref+"T12:00:00"):new Date();
+  const day = (d.getDay()+6)%7; // lunes=0
+  const mon = new Date(d); mon.setDate(d.getDate()-day);
+  const days=[]; for(let i=0;i<7;i++){ const x=new Date(mon); x.setDate(mon.getDate()+i); days.push(iso(x)); }
+  return days;
+}
+function toast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600);
+}
+function linkA(url,label){ if(!url) return "—"; return `<a class="link-a" href="${esc(url)}" target="_blank" onclick="event.stopPropagation()">${esc(label||"Abrir 🔗")}</a>`; }
+function anguloName(id){ const a=byTipo("matriz").find(x=>x.id===id); return a?a.data.angulo:""; }
+function recursoName(id){ const r=byTipo("recursos").find(x=>x.id===id); return r?r.data.nombre:""; }
+
+/* ============================================================
+   MODAL GENÉRICO
+   ============================================================ */
+let M = null;
+function openForm({title, fields, values={}, onSave, onDelete}){
+  M = {fields, onSave, onDelete};
+  document.getElementById("m-title").textContent = title;
+  const body = document.getElementById("m-body");
+  body.innerHTML = "";
+  let pair = null;
+  fields.forEach(f=>{
+    const v = values[f.k] ?? f.def ?? "";
+    let ctrl = "";
+    const id = "fld-"+f.k;
+    if(f.type==="text"||f.type==="url"||f.type==="number"||f.type==="date")
+      ctrl = `<input id="${id}" type="${f.type}" value="${esc(v)}" placeholder="${esc(f.ph||"")}">`;
+    else if(f.type==="textarea")
+      ctrl = `<textarea id="${id}" rows="${f.rows||3}" placeholder="${esc(f.ph||"")}">${esc(v)}</textarea>`;
+    else if(f.type==="select"){
+      const opts = ["<option value=''>—</option>"].concat(f.options.map(o=>{
+        const val = typeof o==="object"?o.v:o, lbl = typeof o==="object"?o.l:o;
+        return `<option value="${esc(val)}" ${String(val)===String(v)?"selected":""}>${esc(lbl)}</option>`;
+      }));
+      ctrl = `<select id="${id}">${opts.join("")}</select>`;
+    }
+    else if(f.type==="chips"){
+      const sel = Array.isArray(v)?v:[];
+      ctrl = `<div class="chips-pick" id="${id}">`+f.options.map(o=>
+        `<button type="button" class="pick ${sel.includes(o)?"on":""}" data-v="${esc(o)}" onclick="this.classList.toggle('on')">${esc(o)}</button>`).join("")+`</div>`;
+    }
+    const row = `<div class="f-row"><label>${esc(f.label)}</label>${ctrl}</div>`;
+    if(f.half){
+      if(pair){ body.insertAdjacentHTML("beforeend", `<div class="f-2col">${pair}${row}</div>`); pair=null; }
+      else pair=row;
+    } else {
+      if(pair){ body.insertAdjacentHTML("beforeend", `<div class="f-2col">${pair}</div>`); pair=null; }
+      body.insertAdjacentHTML("beforeend", row);
+    }
+  });
+  if(pair) body.insertAdjacentHTML("beforeend", `<div class="f-2col">${pair}</div>`);
+  const del = document.getElementById("m-del");
+  del.style.display = onDelete?"inline-flex":"none";
+  del.onclick = async ()=>{ if(confirm("¿Eliminar este elemento?")){ await onDelete(); closeModal(); render(); } };
+  document.getElementById("m-save").onclick = async ()=>{
+    const out = {};
+    fields.forEach(f=>{
+      const el = document.getElementById("fld-"+f.k);
+      if(!el) return;
+      if(f.type==="chips") out[f.k] = [...el.querySelectorAll(".pick.on")].map(b=>b.dataset.v);
+      else if(f.type==="number") out[f.k] = el.value===""?null:Number(el.value);
+      else out[f.k] = el.value;
+    });
+    await onSave(out);
+    closeModal(); render();
+  };
+  document.getElementById("modal-bg").classList.add("open");
+}
+function closeModal(){ document.getElementById("modal-bg").classList.remove("open"); M=null; }
+document.getElementById("modal-bg").addEventListener("click",e=>{ if(e.target.id==="modal-bg") closeModal(); });
+
+/* ============================================================
+   NAVEGACIÓN
+   ============================================================ */
+const TITLES = {dash:"🏠 Dashboard", estrategia:"🧭 Estrategia de Marca", corto:"🗂 Planificador de Contenido Corto", youtube:"▶️ Planificador de Contenido en YouTube", historias:"📲 Planificador de Historias", ideas:"💡 Ideas & Hooks", recursos:"📂 Cápsula de Recursos", vigia:"🔭 Vigía de Contenido", funnel:"🕵️ Funnel Hacking", config:"⚙️ Config"};
+let VIEW = "dash";
+let VIGIA_TAB = "reportes";
+let FUNNEL_REF = null; // id del referente abierto
+document.querySelectorAll(".navitem").forEach(b=>b.addEventListener("click",()=>{
+  VIEW = b.dataset.view; FUNNEL_REF=null;
+  document.querySelectorAll(".navitem").forEach(x=>x.classList.toggle("active",x===b));
+  render();
+}));
+
+let DASH_OFF = 0;
+function weekRef(off){ const d=new Date(); d.setDate(d.getDate()+off*7); return iso(d); }
+function dashWeek(n){ DASH_OFF = (n===0 ? 0 : DASH_OFF + n); render(); }
+
+function render(){
+  document.getElementById("view-title").innerHTML = TITLES[VIEW];
+  document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
+  const el = document.getElementById("view-"+VIEW);
+  el.classList.remove("hidden");
+  ({dash:renderDash, estrategia:renderEstrategia, corto:renderCorto, youtube:renderYouTube, historias:renderHistorias,
+    ideas:renderIdeas, recursos:renderRecursos, vigia:renderVigia, funnel:renderFunnel, config:renderConfig})[VIEW](el);
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDash(el){
+  let week = weekBounds(DASH_OFF ? weekRef(DASH_OFF) : undefined), weekLbl = DASH_OFF===0 ? "Esta semana" : "Semana";
+  const corto = byTipo("corto"), hist = byTipo("historias"), yt = byTipo("youtube"), ideas = byTipo("ideas"),
+        hooks = byTipo("hooks"), matriz = byTipo("matriz"), analisis = byTipo("vigia_analisis"),
+        refs = byTipo("funnel_ref"), cuentas = byTipo("vigia_cuenta");
+  const inWeek = s => s && week.includes(s);
+  const publicados = corto.filter(x=>x.data.estado==="✅ Publicado").length;
+  const ideasNo = ideas.filter(x=>x.data.usado!=="Usado").length;
+  if(DASH_OFF===0 && !corto.some(x=>week.includes(x.data.fecha)) && !hist.some(x=>week.includes(x.data.fecha)) && !yt.some(x=>week.includes(x.data.fecha))){
+    const fut = corto.concat(hist).concat(yt).map(x=>x.data.fecha).filter(Boolean).filter(f=>f>=iso()).sort();
+    if(fut.length){ week = weekBounds(fut[0]); weekLbl = "Próxima semana"; }
+  }
+  const cortoW = corto.filter(x=>inWeek(x.data.fecha));
+  const histW  = hist.filter(x=>inWeek(x.data.fecha));
+  const ytW    = yt.filter(x=>inWeek(x.data.fecha));
+  const hoy = iso();
+
+  const kpis = `
+  <div class="kpi-grid">
+    <div class="kpi a-red"><div class="lbl"><span class="icobub" style="background:var(--rojo-suave)">🗂</span>Posts ${weekLbl.toLowerCase()}</div><div class="val">${cortoW.length}</div><div class="sub">${publicados} publicados en total</div></div>
+    <div class="kpi a-blue"><div class="lbl"><span class="icobub" style="background:var(--azul)">📲</span>Historias ${weekLbl.toLowerCase()}</div><div class="val">${histW.length}</div><div class="sub">${hist.length} planificadas en total</div></div>
+    <div class="kpi a-purple"><div class="lbl"><span class="icobub" style="background:var(--morado-c)">▶️</span>YouTube ${weekLbl.toLowerCase()}</div><div class="val">${ytW.length}</div><div class="sub">${yt.length} planificados en total</div></div>
+    <div class="kpi a-yellow"><div class="lbl"><span class="icobub" style="background:var(--amarillo)">💡</span>Ideas sin usar</div><div class="val">${ideasNo}</div><div class="sub">${hooks.length} hooks disponibles</div></div>
+    <div class="kpi a-green"><div class="lbl"><span class="icobub" style="background:var(--verde)">🧭</span>Ángulos en matriz</div><div class="val">${matriz.length}</div><div class="sub">${matriz.filter(m=>m.data.relevancia==="MUY ALTA").length} de relevancia muy alta</div></div>
+    <div class="kpi a-purple"><div class="lbl"><span class="icobub" style="background:var(--morado-c)">🔭</span>Videos espiados</div><div class="val">${analisis.length}</div><div class="sub">${cuentas.length} cuentas · ${byTipo("vigia_pendiente").length} links en cola</div></div>
+    <div class="kpi a-orange"><div class="lbl"><span class="icobub" style="background:var(--naranja)">🕵️</span>Referentes</div><div class="val">${refs.length}</div><div class="sub">funnels bajo la lupa</div></div>
+  </div>`;
+
+  const strip = `<div class="section-h">📅 ${weekLbl} <span class="hint">${fmtDate(week[0])} → ${fmtDate(week[6])}</span><span style="margin-left:auto;display:flex;gap:6px;align-items:center"><button class="btn sm ghost" onclick="dashWeek(-1)" title="Semana anterior">←</button><button class="btn sm ghost" onclick="dashWeek(0)" title="Volver a hoy">hoy</button><button class="btn sm ghost" onclick="dashWeek(1)" title="Semana siguiente">→</button></span></div>
+  <div class="week-strip">`+week.map((d,i)=>{
+    const posts = corto.filter(x=>x.data.fecha===d);
+    const hs = hist.filter(x=>x.data.fecha===d);
+    const ys = yt.filter(x=>x.data.fecha===d);
+    return `<div class="day-cell ${d===hoy?"today":""}">
+      <div class="d"><span>${DIAS[i].slice(0,3)}</span><span>${d.slice(8)}</span></div>
+      ${posts.map(p=>`<div class="item" onclick="openCortoForm('${p.id}')" title="${esc(p.data.tema)}">🎬 ${esc(p.data.tema||"(sin tema)")}</div>`).join("")}
+      ${hs.map(h=>`<div class="item hist" onclick="openHistForm('${h.id}')" title="${esc(h.data.tema)}">📲 ${esc(h.data.tema||"(sin tema)")}</div>`).join("")}
+      ${ys.map(y=>`<div class="item" style="background:var(--rojo-suave)" onclick="(window.openYTForm||function(){})('${y.id}')" title="${esc(y.data.titulo||y.data.tema||"")}">▶️ ${esc(y.data.titulo||y.data.tema||"(sin título)")}</div>`).join("")}
+    </div>`;
+  }).join("")+`</div>`;
+
+  const lastInsights = analisis.slice(-4).reverse();
+  const insightsCard = `<div class="section-h">🔭 Últimos insights de la Vigía</div>
+  <div class="card"><div class="card-b">${
+    lastInsights.length?lastInsights.map(a=>`
+      <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--borde);align-items:flex-start">
+        <div style="flex-shrink:0;margin-top:2px">${logoSVG(a.data.plataforma||"YouTube",18)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:13px">${esc(a.data.titulo||"(sin título)")} <span style="color:var(--texto-2);font-weight:500">· ${esc(a.data.cuenta||"")}</span></div>
+          <div style="font-size:12.5px;color:var(--texto-2);margin-top:2px">💎 ${esc(a.data.insight||"—")}</div>
+        </div>
+        <span class="chip c-gray">${fmtDate(a.data.fecha)}</span>
+      </div>`).join("")
+    :`<div class="empty"><span class="big">🔭</span>Todavía no hay análisis de la Vigía. Cargá cuentas a vigilar y empezá a espiar.</div>`
+  }</div></div>`;
+
+  const fmtCount = {};
+  corto.forEach(c=>{ if(c.data.formato) fmtCount[c.data.formato]=(fmtCount[c.data.formato]||0)+1; });
+  const fmtRows = Object.entries(fmtCount).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max = fmtRows.length?fmtRows[0][1]:1;
+  const fmtCard = `<div class="section-h">🎬 Formatos más usados</div>
+  <div class="card"><div class="card-b">${
+    fmtRows.length?fmtRows.map(([f,n])=>`
+      <div style="display:flex;align-items:center;gap:12px;padding:6px 0">
+        <span style="width:150px;font-size:12.5px;font-weight:650">${esc(f)}</span>
+        <div class="progress-wrap" style="flex:1"><div class="progress" style="width:${Math.round(n/max*100)}%"></div></div>
+        <span style="font-size:12.5px;font-weight:750;width:24px;text-align:right">${n}</span>
+      </div>`).join("")
+    :`<div class="empty"><span class="big">🎬</span>Cuando planifiqués contenido, acá vas a ver qué formatos dominan.</div>`
+  }</div></div>`;
+
+  el.innerHTML = kpis + strip + `<div class="grid2">${insightsCard.replace('class="section-h"','class="section-h" style="margin-top:0"')}${fmtCard.replace('class="section-h"','class="section-h" style="margin-top:0"')}</div>`;
+}
+
+/* ============================================================
+   ESTRATEGIA DE MARCA
+   ============================================================ */
+function blockEditable(objPath, key, ph){
+  return `<div class="block-edit" contenteditable="true" data-path="${objPath}" data-key="${key}" data-ph="${esc(ph)}" onblur="saveBlock(this)">${esc(getPath(objPath)[key]||"")}</div>`;
+}
+function getPath(p){
+  if(p==="idea_nucleo") return CONFIG.idea_nucleo;
+  if(p==="distribucion") return CONFIG.distribucion;
+  if(p==="identidad") return CONFIG.identidad||(CONFIG.identidad={});
+  if(p==="comunicacion") return CONFIG.comunicacion||(CONFIG.comunicacion={});
+  if(p==="avatar") return CONFIG.avatar||(CONFIG.avatar={});
+  const m = p.match(/^red:(\d+)$/); if(m) return CONFIG.redes[+m[1]];
+  return {};
+}
+async function saveBlock(elm){
+  const obj = getPath(elm.dataset.path);
+  obj[elm.dataset.key] = elm.innerText.trim();
+  await saveConfig();
+  toast("💾 Guardado");
+}
+function renderEstrategia(el){
+  const matriz = byTipo("matriz");
+  el.innerHTML = `
+  <div class="section-h">💡 Idea Núcleo <span class="hint">hacé clic en cualquier bloque para editar</span></div>
+  <div class="grid3">
+    <div class="card"><div class="card-h">💡 La idea</div><div class="card-b">${blockEditable("idea_nucleo","idea","¿Cuál es la gran idea de la marca del cliente? La creencia central que empuja todo el contenido…")}</div></div>
+    <div class="card"><div class="card-h">🧠 Mensaje</div><div class="card-b">${blockEditable("idea_nucleo","mensaje","El mensaje madre: qué le decimos al mercado una y otra vez…")}</div></div>
+    <div class="card"><div class="card-h">🎯 Pitch</div><div class="card-b">${blockEditable("idea_nucleo","pitch","Pitch para venta, reunión o presentación del método…")}</div></div>
+  </div>
+
+  <div class="section-h">🪪 Marco de Identidad</div>
+  <div class="grid2">
+    ${[["posicionamiento","📍 Posicionamiento","¿Qué lugar único ocupa en el mercado? ¿Qué lo hace distinto de todos los demás?"],
+       ["pilares","🏛 Pilares de personaje","Los 3-4 pilares que definen al personaje…"],
+       ["rasgos","✨ Rasgos","Cómo es: storyteller, contraintuitivo, empático, directo…"],
+       ["estilo","🗣 Estilo de comunicación","Cómo habla: persona, tono, estructura de los reels, CTAs…"],
+       ["estetica","🎨 Estética visual","Colores, fondos, encuadres, vibra…"],
+       ["musica","🎵 Música","Estilo musical de los contenidos…"],
+       ["referentes","🌟 Inspiraciones / Referentes","Cuentas o personas que inspiran el estilo…"],
+       ["lenguaje","💬 Lenguaje propio","Frases ancla de la marca (oro para ads, captions, landings y guiones)…"]
+      ].map(([k,l,ph])=>`<div class="card"><div class="card-h">${l}</div><div class="card-b">${blockEditable("identidad",k,ph)}</div></div>`).join("")}
+  </div>
+
+  <div class="section-h">📣 Marco de Comunicación</div>
+  <div class="grid2">
+    ${[["principios","⚖️ Principios","Los principios innegociables de la comunicación…"],
+       ["fortalezas","💪 Fortalezas","Qué nos respalda: diferenciales reales, tracción, credenciales…"],
+       ["debilidades","🧱 Debilidades","Qué NO somos / qué filtra clientes (honestidad que da autoridad)…"],
+       ["enemigo","😈 Enemigo","Contra quién/qué peleamos: las alternativas que fallan al avatar…"],
+       ["piedras","🪨 Piedras","Las mentiras del mercado que desmontamos en el contenido…"]
+      ].map(([k,l,ph])=>`<div class="card"><div class="card-h">${l}</div><div class="card-b">${blockEditable("comunicacion",k,ph)}</div></div>`).join("")}
+  </div>
+
+  <div class="section-h">👤 Avatar</div>
+  <div class="grid2">
+    ${[["perfiles","🧑‍💼 Perfiles posibles","PC1, PC2, PC3: quiénes son, cuánto facturan/ganan, en qué momento están…"],
+       ["situacion","📸 Situación actual","Qué le pasa hoy: su día a día, sus síntomas…"],
+       ["dolores","🩸 Problemas / Dolores","Los dolores reales, creencias limitantes, frustraciones…"],
+       ["objetivos","🎯 Objetivos","Qué quiere lograr…"],
+       ["objeciones","🙅 Objeciones comunes","Lo que dice antes de comprar…"],
+       ["tension","⚡ Tensión principal","La tensión que lo mueve (o lo paraliza)…"]
+      ].map(([k,l,ph])=>`<div class="card"><div class="card-h">${l}</div><div class="card-b">${blockEditable("avatar",k,ph)}</div></div>`).join("")}
+  </div>
+
+  <div class="section-h">🧭 Matriz de Ángulos de Comunicación</div>
+  <div class="card">
+    <div class="card-h"><span>Distribución</span></div>
+    <div class="card-b" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;border-bottom:1px solid var(--borde)">
+      <div>${chip("🔴 Problema")}${blockEditable("distribucion","problema","¿Qué % / qué rol juega el contenido de problema?…")}</div>
+      <div>${chip("🟢 Solución")}${blockEditable("distribucion","solucion","¿Qué % / qué rol juega el contenido de solución?…")}</div>
+      <div>${chip("🔵 Producto")}${blockEditable("distribucion","producto","¿Qué % / qué rol juega el contenido de producto?…")}</div>
+      <div>${chip("🟡 Otros")}${blockEditable("distribucion","otros","¿Qué entra en otros?…")}</div>
+    </div>
+    <div class="card-h"><span class="sub">${matriz.length} ángulos en la matriz</span>
+      <button class="btn primary sm" onclick="openAnguloForm()">＋ Nuevo ángulo</button></div>
+    ${matriz.length?`<table><thead><tr><th>Ángulo</th><th>Categoría</th><th>Relevancia</th><th>Formatos sugeridos</th></tr></thead><tbody>${
+      matriz.map(m=>`<tr onclick="openAnguloForm('${m.id}')">
+        <td style="font-weight:650">${esc(m.data.angulo)}</td>
+        <td>${chip(m.data.categoria)}</td>
+        <td>${chip(m.data.relevancia)}</td>
+        <td>${(m.data.formatos||[]).map(chip).join(" ")}</td></tr>`).join("")
+    }</tbody></table>`:`<div class="empty"><span class="big">🧭</span>La matriz está vacía. Agregá los ángulos de comunicación del cliente.</div>`}
+  </div>
+
+  <div class="section-h">📡 Estrategia de Contenido por Red Social</div>
+  <div class="grid2">${CONFIG.redes.map((r,i)=>`
+    <div class="card"><div class="card-h"><span class="social-head">${logoSVG(r.red,22)} ${esc(r.red)}</span>
+      <button class="btn sm ghost" onclick="delRed(${i})">🗑</button></div>
+      <div class="card-b">
+        <div class="mini-lbl">✅ Objetivo de la red social</div>${blockEditable("red:"+i,"objetivo_red","¿Para qué existe "+r.red+" en la estrategia?…")}
+        <div class="mini-lbl">🎯 Objetivo de la cuenta</div>${blockEditable("red:"+i,"objetivo_cuenta","¿Qué buscamos con la cuenta del cliente acá?…")}
+        <div class="mini-lbl">👤 Avatar</div>${blockEditable("red:"+i,"avatar","¿A quién le hablamos en esta red?…")}
+        <div class="mini-lbl">🧠 Estrategia de comunicación</div>${blockEditable("red:"+i,"comunicacion","Tono, narrativa, pilares…")}
+        <div class="mini-lbl">📌 Highlights / Historias destacadas</div>${blockEditable("red:"+i,"destacadas","Qué destacadas tiene y para qué sirve cada una…")}
+        <div class="mini-lbl">🎬 Formatos de contenido</div>${blockEditable("red:"+i,"formatos","Ej: Reels hablando a cámara, carruseles con IA, historias diarias…")}
+        <div class="mini-lbl">📊 Volumen de contenido</div>${blockEditable("red:"+i,"volumen","Ej: 1 posteo diario · 2 h de historias por semana…")}
+      </div></div>`).join("")}
+  </div>
+  <button class="btn" onclick="addRed()">＋ Agregar red social</button>`;
+}
+function openAnguloForm(id){
+  const it = id?byTipo("matriz").find(x=>x.id===id):null;
+  openForm({
+    title: it?"Editar ángulo":"Nuevo ángulo",
+    fields:[
+      {k:"angulo",label:"Ángulo",type:"text",ph:"Ej: Pagas pauta por pedidos que después nadie confirma"},
+      {k:"categoria",label:"Categoría",type:"select",options:CAT_MATRIZ,half:true},
+      {k:"relevancia",label:"Relevancia del ángulo",type:"select",options:RELEVANCIA,half:true},
+      {k:"formatos",label:"Formatos sugeridos",type:"chips",options:FMT_SUGERIDO}
+    ],
+    values: it?it.data:{},
+    onSave: async d=>{ it?await updItem(id,d):await addItem("matriz",d); toast("💾 Ángulo guardado"); },
+    onDelete: it?async()=>{ await delItem(id); toast("🗑 Ángulo eliminado"); }:null
+  });
+}
+async function addRed(){
+  const nombre = prompt("¿Qué red social? (Instagram, YouTube, TikTok, Facebook…)");
+  if(!nombre) return;
+  CONFIG.redes.push({red:nombre.trim(), objetivo_red:"",objetivo_cuenta:"",avatar:"",comunicacion:"",formatos:"",volumen:""});
+  await saveConfig(); render();
+}
+async function delRed(i){
+  if(!confirm("¿Quitar "+CONFIG.redes[i].red+" de la estrategia?")) return;
+  CONFIG.redes.splice(i,1); await saveConfig(); render();
+}
+
+/* ============================================================
+   PLANIFICADOR DE CONTENIDO CORTO
+   ============================================================ */
+let F_CORTO = {semana:"",dia:"",formato:""};
+let MODE_CORTO = "tabla"; // tabla · semana · dia
+function cortoTable(rows){
+  return `<table><thead><tr><th>Tema · Estructura</th><th>Estado</th><th>Fecha</th><th>Hora</th><th>Día</th><th>Semana</th><th>Formato</th><th>Ángulo</th><th>Hook</th><th>CTA</th><th>Insp.</th></tr></thead><tbody>${
+    rows.map(r=>`<tr onclick="openCortoForm('${r.id}')">
+      <td style="font-weight:650;max-width:260px">${esc(r.data.tema||"(sin tema)")}</td>
+      <td>${chip(r.data.estado)}</td>
+      <td style="white-space:nowrap">${fmtDate(r.data.fecha)}</td>
+      <td style="white-space:nowrap;font-weight:600">${esc(r.data.hora||"—")}</td>
+      <td>${chip(r.data.dia)}</td>
+      <td>${chip(r.data.semana)}</td>
+      <td>${chip(r.data.formato)}</td>
+      <td>${chip(clipTxt(anguloName(r.data.angulo_id)))}</td>
+      <td style="min-width:220px;max-width:280px;font-size:12px;color:var(--texto-2)">${esc((r.data.hook||"").slice(0,70))}</td>
+      <td style="min-width:150px;font-size:12px;color:var(--texto-2)">${esc((r.data.cta||"").slice(0,50))}</td>
+      <td>${linkA(r.data.inspiracion,"🔗")}</td></tr>`).join("")
+  }</tbody></table>`;
+}
+function groupedCards(rows, groups, key, tableFn, emptyLbl){
+  const other = rows.filter(r=>!groups.includes(r.data[key]));
+  let html = "";
+  groups.forEach(g=>{
+    const rs = rows.filter(r=>r.data[key]===g);
+    if(!rs.length) return;
+    html += `<div class="date-group">${esc(g)} <span class="chip c-gray">${rs.length}</span><div class="line"></div></div><div class="card">${tableFn(rs)}</div>`;
+  });
+  if(other.length) html += `<div class="date-group">Sin ${emptyLbl} <span class="chip c-gray">${other.length}</span><div class="line"></div></div><div class="card">${tableFn(other)}</div>`;
+  return html || `<div class="card"><div class="empty"><span class="big">🗂</span>Nada por acá todavía.</div></div>`;
+}
+function viewToggle(mode, setter){
+  const opts = [["tabla","☰ Tabla"],["semana","📅 Por semana"],["dia","🗓 Por día"]];
+  return `<div class="subtabs" style="margin-bottom:0">${opts.map(([v,l])=>
+    `<button class="subtab ${mode===v?"active":""}" onclick="${setter}='${v}';render()">${l}</button>`).join("")}</div>`;
+}
+function renderCorto(el){
+  let rows = byTipo("corto");
+  if(F_CORTO.semana) rows = rows.filter(x=>x.data.semana===F_CORTO.semana);
+  if(F_CORTO.dia) rows = rows.filter(x=>x.data.dia===F_CORTO.dia);
+  if(F_CORTO.formato) rows = rows.filter(x=>x.data.formato===F_CORTO.formato);
+  rows = [...rows].sort((a,b)=>String(a.data.fecha||"9").localeCompare(String(b.data.fecha||"9")));
+  const bar = `
+  <div class="filterbar">
+    ${viewToggle(MODE_CORTO,"MODE_CORTO")}
+    <label>Semana</label><select onchange="F_CORTO.semana=this.value;render()">${["<option value=''>Todas</option>"].concat(CONFIG.semanas.map(s=>`<option ${F_CORTO.semana===s?"selected":""}>${esc(s)}</option>`)).join("")}</select>
+    <label>Día</label><select onchange="F_CORTO.dia=this.value;render()">${["<option value=''>Todos</option>"].concat(DIAS.map(s=>`<option ${F_CORTO.dia===s?"selected":""}>${s}</option>`)).join("")}</select>
+    <label>Formato</label><select onchange="F_CORTO.formato=this.value;render()">${["<option value=''>Todos</option>"].concat(FMT_CORTO.map(s=>`<option ${F_CORTO.formato===s?"selected":""}>${esc(s)}</option>`)).join("")}</select>
+    <span style="flex:1"></span>
+    <button class="btn primary" onclick="openCortoForm()">＋ Nuevo contenido</button>
+  </div>`;
+  if(!rows.length){
+    el.innerHTML = bar + `<div class="card"><div class="empty"><span class="big">🗂</span>No hay contenido corto planificado todavía.<br>Dale a <b>＋ Nuevo contenido</b> para arrancar el calendario del cliente.</div></div>`;
+    return;
+  }
+  if(MODE_CORTO==="semana") el.innerHTML = bar + groupedCards(rows, CONFIG.semanas, "semana", cortoTable, "semana");
+  else if(MODE_CORTO==="dia") el.innerHTML = bar + groupedCards(rows, DIAS, "dia", cortoTable, "día");
+  else el.innerHTML = bar + `<div class="card">${cortoTable(rows)}</div>`;
+}
+function openCortoForm(id){
+  const it = id?byTipo("corto").find(x=>x.id===id):null;
+  const angulos = byTipo("matriz").map(m=>({v:m.id,l:m.data.angulo}));
+  const recursos = byTipo("recursos").map(r=>({v:r.id,l:r.data.nombre}));
+  openForm({
+    title: it?"Editar contenido":"Nuevo contenido corto",
+    fields:[
+      {k:"tema",label:"Tema · Estructura del video",type:"text",ph:"Ej: El error que frena a casi todos en tu nicho"},
+      {k:"estado",label:"Estado",type:"select",options:ESTADOS_POST,half:true,def:"💭 Idea"},
+      {k:"formato",label:"Formato",type:"select",options:FMT_CORTO,half:true},
+      {k:"fecha",label:"Fecha",type:"date",half:true},
+      {k:"hora",label:"Hora",type:"text",ph:"12:00",half:true},
+      {k:"dia",label:"Día",type:"select",options:DIAS,half:true},
+      {k:"semana",label:"Semana",type:"select",options:CONFIG.semanas,half:true},
+      {k:"angulo_id",label:"Ángulo (de la matriz)",type:"select",options:angulos,half:true},
+      {k:"hook",label:"Hook / Apertura",type:"textarea",rows:2,ph:"Cómo abre el video para retener…"},
+      {k:"guion",label:"Guion / Desarrollo",type:"textarea",rows:5,ph:"El guion o la estructura completa del video…"},
+      {k:"cta",label:"CTA",type:"text",ph:"Ej: Comenta EUROPA y te envío el checklist",half:true},
+      {k:"inspiracion",label:"Inspiración (link)",type:"url",ph:"https://…",half:true},
+      {k:"recurso_id",label:"Recurso vinculado",type:"select",options:recursos}
+    ],
+    values: it?it.data:{fecha:iso()},
+    onSave: async d=>{ it?await updItem(id,d):await addItem("corto",d); toast("💾 Contenido guardado"); },
+    onDelete: it?async()=>{ await delItem(id); toast("🗑 Contenido eliminado"); }:null
+  });
+}
+
+/* ============================================================
+   PLANIFICADOR DE CONTENIDO EN YOUTUBE (long form)
+   ============================================================ */
+let F_YT = {semana:"",dia:"",formato:""};
+let MODE_YT = "tabla"; // tabla · semana · dia
+function ytTable(rows){
+  return `<table><thead><tr><th>Tema · Estructura</th><th>Estado</th><th>Fecha</th><th>Día</th><th>Semana</th><th>Formato</th><th>Ángulo</th><th>Título</th><th>CTA</th><th>Insp.</th></tr></thead><tbody>${
+    rows.map(r=>`<tr onclick="openYTForm('${r.id}')">
+      <td style="font-weight:650;max-width:260px">${esc(r.data.tema||"(sin tema)")}</td>
+      <td>${chip(r.data.estado)}</td>
+      <td style="white-space:nowrap">${fmtDate(r.data.fecha)}</td>
+      <td>${chip(r.data.dia)}</td>
+      <td>${chip(r.data.semana)}</td>
+      <td>${chip(r.data.formato)}</td>
+      <td>${chip(clipTxt(anguloName(r.data.angulo_id)))}</td>
+      <td style="min-width:220px;max-width:280px;font-size:12px;color:var(--texto-2)">${esc((r.data.titulo||r.data.hook||"").slice(0,70))}</td>
+      <td style="min-width:150px;font-size:12px;color:var(--texto-2)">${esc((r.data.cta||"").slice(0,50))}</td>
+      <td>${linkA(r.data.inspiracion,"🔗")}</td></tr>`).join("")
+  }</tbody></table>`;
+}
+function renderYouTube(el){
+  let rows = byTipo("youtube");
+  if(F_YT.semana) rows = rows.filter(x=>x.data.semana===F_YT.semana);
+  if(F_YT.dia) rows = rows.filter(x=>x.data.dia===F_YT.dia);
+  if(F_YT.formato) rows = rows.filter(x=>x.data.formato===F_YT.formato);
+  rows = [...rows].sort((a,b)=>String(a.data.fecha||"9").localeCompare(String(b.data.fecha||"9")));
+  const bar = `
+  <div class="filterbar">
+    ${viewToggle(MODE_YT,"MODE_YT")}
+    <label>Semana</label><select onchange="F_YT.semana=this.value;render()">${["<option value=''>Todas</option>"].concat(CONFIG.semanas.map(s=>`<option ${F_YT.semana===s?"selected":""}>${esc(s)}</option>`)).join("")}</select>
+    <label>Día</label><select onchange="F_YT.dia=this.value;render()">${["<option value=''>Todos</option>"].concat(DIAS.map(s=>`<option ${F_YT.dia===s?"selected":""}>${s}</option>`)).join("")}</select>
+    <label>Formato</label><select onchange="F_YT.formato=this.value;render()">${["<option value=''>Todos</option>"].concat(FMT_YT.map(s=>`<option ${F_YT.formato===s?"selected":""}>${esc(s)}</option>`)).join("")}</select>
+    <span style="flex:1"></span>
+    <button class="btn primary" onclick="openYTForm()">＋ Nuevo video</button>
+  </div>`;
+  if(!rows.length){
+    el.innerHTML = bar + `<div class="card"><div class="empty"><span class="big">▶️</span>No hay videos de YouTube planificados todavía.<br>Dale a <b>＋ Nuevo video</b> para arrancar el calendario de contenido largo.</div></div>`;
+    return;
+  }
+  if(MODE_YT==="semana") el.innerHTML = bar + groupedCards(rows, CONFIG.semanas, "semana", ytTable, "semana");
+  else if(MODE_YT==="dia") el.innerHTML = bar + groupedCards(rows, DIAS, "dia", ytTable, "día");
+  else el.innerHTML = bar + `<div class="card">${ytTable(rows)}</div>`;
+}
+function openYTForm(id){
+  const it = id?byTipo("youtube").find(x=>x.id===id):null;
+  const angulos = byTipo("matriz").map(m=>({v:m.id,l:m.data.angulo}));
+  const recursos = byTipo("recursos").map(r=>({v:r.id,l:r.data.nombre}));
+  openForm({
+    title: it?"Editar video de YouTube":"Nuevo video de YouTube",
+    fields:[
+      {k:"tema",label:"Tema · Estructura del video",type:"text",ph:"Ej: Cómo armo el sistema completo, paso a paso"},
+      {k:"estado",label:"Estado",type:"select",options:ESTADOS_POST,half:true,def:"💭 Idea"},
+      {k:"formato",label:"Formato",type:"select",options:FMT_YT,half:true},
+      {k:"fecha",label:"Fecha",type:"date",half:true},
+      {k:"dia",label:"Día",type:"select",options:DIAS,half:true},
+      {k:"semana",label:"Semana",type:"select",options:CONFIG.semanas,half:true},
+      {k:"angulo_id",label:"Ángulo (de la matriz)",type:"select",options:angulos,half:true},
+      {k:"titulo",label:"Título del video",type:"text",ph:"El título tal cual va a quedar en YouTube"},
+      {k:"miniatura",label:"Miniatura (idea o link)",type:"text",ph:"Qué se ve en la miniatura, o el link al diseño",half:true},
+      {k:"duracion",label:"Duración estimada",type:"text",ph:"Ej: 12-15 min",half:true},
+      {k:"hook",label:"Gancho (primeros 30 segundos)",type:"textarea",rows:2,ph:"Cómo abre el video para que no se vayan…"},
+      {k:"guion",label:"Guion / Desarrollo",type:"textarea",rows:6,ph:"El guion o la estructura completa del video…"},
+      {k:"cta",label:"CTA",type:"text",ph:"Ej: link en la descripción a la clase",half:true},
+      {k:"inspiracion",label:"Inspiración (link)",type:"url",ph:"https://…",half:true},
+      {k:"recurso_id",label:"Recurso vinculado",type:"select",options:recursos}
+    ],
+    values: it?it.data:{fecha:iso()},
+    onSave: async d=>{ it?await updItem(id,d):await addItem("youtube",d); toast("💾 Video guardado"); },
+    onDelete: it?async()=>{ await delItem(id); toast("🗑 Video eliminado"); }:null
+  });
+}
+
+/* ============================================================
+   PLANIFICADOR DE HISTORIAS
+   ============================================================ */
+let F_HIST = {semana:"",dia:""};
+let MODE_HIST = "tabla";
+function histTable(rows){
+  return `<table><thead><tr><th>Tema</th><th>Fecha</th><th>Día</th><th>Semana</th><th>Accionable</th><th>Ángulo</th><th>Palabra</th><th>ManyChat</th><th class="num">Leads</th><th class="num">Cal.</th></tr></thead><tbody>${
+    rows.map(r=>`<tr onclick="openHistForm('${r.id}')">
+      <td style="font-weight:650;max-width:250px">${esc(r.data.tema||"(sin tema)")}</td>
+      <td style="white-space:nowrap">${fmtDate(r.data.fecha)}</td>
+      <td>${chip(r.data.dia)}</td>
+      <td>${chip(r.data.semana)}</td>
+      <td>${chip(r.data.accionable)}</td>
+      <td>${chip(clipTxt(anguloName(r.data.angulo_id)))}</td>
+      <td style="font-size:12px">${esc(r.data.palabra||"—")}</td>
+      <td>${linkA(r.data.manychat,"🔗")}</td>
+      <td class="num" style="font-weight:700">${r.data.cant_leads??"—"}</td>
+      <td class="num">${r.data.cal_leads??"—"}</td></tr>`).join("")
+  }</tbody></table>`;
+}
+function renderHistorias(el){
+  let rows = byTipo("historias");
+  if(F_HIST.semana) rows = rows.filter(x=>x.data.semana===F_HIST.semana);
+  if(F_HIST.dia) rows = rows.filter(x=>x.data.dia===F_HIST.dia);
+  rows = [...rows].sort((a,b)=>String(a.data.fecha||"9").localeCompare(String(b.data.fecha||"9")));
+  const totLeads = rows.reduce((s,x)=>s+(+x.data.cant_leads||0),0);
+  const bar = `
+  <div class="filterbar">
+    ${viewToggle(MODE_HIST,"MODE_HIST")}
+    <label>Semana</label><select onchange="F_HIST.semana=this.value;render()">${["<option value=''>Todas</option>"].concat(CONFIG.semanas.map(s=>`<option ${F_HIST.semana===s?"selected":""}>${esc(s)}</option>`)).join("")}</select>
+    <label>Día</label><select onchange="F_HIST.dia=this.value;render()">${["<option value=''>Todos</option>"].concat(DIAS.map(s=>`<option ${F_HIST.dia===s?"selected":""}>${s}</option>`)).join("")}</select>
+    <span class="chip c-blue">📥 ${totLeads} leads generados</span>
+    <span style="flex:1"></span>
+    <button class="btn primary" onclick="openHistForm()">＋ Nueva secuencia</button>
+  </div>`;
+  if(!rows.length){
+    el.innerHTML = bar + `<div class="card"><div class="empty"><span class="big">📲</span>No hay historias planificadas.<br>Armá la primera secuencia con <b>＋ Nueva secuencia</b>.</div></div>`;
+    return;
+  }
+  if(MODE_HIST==="semana") el.innerHTML = bar + groupedCards(rows, CONFIG.semanas, "semana", histTable, "semana");
+  else if(MODE_HIST==="dia") el.innerHTML = bar + groupedCards(rows, DIAS, "dia", histTable, "día");
+  else el.innerHTML = bar + `<div class="card">${histTable(rows)}</div>`;
+}
+function openHistForm(id){
+  const it = id?byTipo("historias").find(x=>x.id===id):null;
+  const angulos = byTipo("matriz").map(m=>({v:m.id,l:m.data.angulo}));
+  const recursos = byTipo("recursos").map(r=>({v:r.id,l:r.data.nombre}));
+  openForm({
+    title: it?"Editar secuencia de historias":"Nueva secuencia de historias",
+    fields:[
+      {k:"tema",label:"Tema",type:"text",ph:"Ej: Secuencia dolor → hand raiser de la clase"},
+      {k:"fecha",label:"Fecha",type:"date",half:true},
+      {k:"dia",label:"Día",type:"select",options:DIAS,half:true},
+      {k:"semana",label:"Semana",type:"select",options:CONFIG.semanas,half:true},
+      {k:"accionable",label:"Tipo de accionable",type:"select",options:ACCIONABLES,half:true},
+      {k:"angulo_id",label:"Ángulo (de la matriz)",type:"select",options:angulos},
+      {k:"guion",label:"Guion / Secuencia completa",type:"textarea",rows:5,ph:"Historia 1: … / Historia 2: … / Historia 3: …"},
+      {k:"palabra",label:"Palabra a responder",type:"text",ph:"Ej: EUROPA",half:true},
+      {k:"manychat",label:"Link ManyChat",type:"url",ph:"https://…",half:true},
+      {k:"cant_leads",label:"Cant. leads",type:"number",half:true},
+      {k:"cal_leads",label:"Cal. leads (1-10)",type:"number",half:true},
+      {k:"recurso_id",label:"Recurso vinculado",type:"select",options:recursos}
+    ],
+    values: it?it.data:{fecha:iso()},
+    onSave: async d=>{ it?await updItem(id,d):await addItem("historias",d); toast("💾 Secuencia guardada"); },
+    onDelete: it?async()=>{ await delItem(id); toast("🗑 Secuencia eliminada"); }:null
+  });
+}
+
+/* ============================================================
+   IDEAS & HOOKS
+   ============================================================ */
+function renderIdeas(el){
+  const ideas = byTipo("ideas"), hooks = byTipo("hooks");
+  el.innerHTML = `
+  <div class="section-h">💡 Ideas de Contenido <span class="hint">formatos con link de inspiración</span></div>
+  <div class="card">
+    <div class="card-h"><span class="sub">${ideas.filter(i=>i.data.usado!=="Usado").length} sin usar · ${ideas.length} totales</span>
+      <button class="btn primary sm" onclick="openIdeaForm()">＋ Nueva idea</button></div>
+    ${ideas.length?`<table><thead><tr><th>Creador</th><th>Formato</th><th>Link del video</th><th class="num">Views</th><th>¿Se usó?</th></tr></thead><tbody>${
+      ideas.map(i=>`<tr onclick="openIdeaForm('${i.id}')">
+        <td style="font-weight:650">${esc(i.data.creador||"—")}</td>
+        <td>${chip(i.data.formato)}</td>
+        <td>${linkA(i.data.link,"Ver video 🔗")}</td>
+        <td class="num">${i.data.views?Number(i.data.views).toLocaleString("es"):"—"}</td>
+        <td>${chip(i.data.usado||"NO usado")}</td></tr>`).join("")
+    }</tbody></table>`:`<div class="empty"><span class="big">💡</span>Guardá acá videos de referencia con su formato para inspirar el contenido del cliente.</div>`}
+  </div>
+
+  <div class="section-h">🪝 Ideas de Hooks / CTA's</div>
+  <div class="card">
+    <div class="card-h"><span class="sub">${hooks.length} hooks guardados</span>
+      <button class="btn primary sm" onclick="openHookForm()">＋ Nuevo hook</button></div>
+    ${hooks.length?`<table><thead><tr><th>Hook</th><th>Formato</th></tr></thead><tbody>${
+      hooks.map(h=>`<tr onclick="openHookForm('${h.id}')">
+        <td style="font-weight:600">${esc(h.data.hook)}</td>
+        <td>${chip(h.data.formato)}</td></tr>`).join("")
+    }</tbody></table>`:`<div class="empty"><span class="big">🪝</span>Coleccioná hooks y CTA's que funcionan para reutilizarlos.</div>`}
+  </div>`;
+}
+function openIdeaForm(id){
+  const it = id?byTipo("ideas").find(x=>x.id===id):null;
+  openForm({
+    title: it?"Editar idea":"Nueva idea de contenido",
+    fields:[
+      {k:"creador",label:"Creador",type:"text",ph:"@cuenta o nombre del creador"},
+      {k:"formato",label:"Formato",type:"select",options:FMT_IDEAS,half:true},
+      {k:"views",label:"Views",type:"number",half:true},
+      {k:"link",label:"Link del video",type:"url",ph:"https://…"},
+      {k:"usado",label:"¿Se usó?",type:"select",options:["Usado","NO usado"],def:"NO usado"}
+    ],
+    values: it?it.data:{},
+    onSave: async d=>{ it?await updItem(id,d):await addItem("ideas",d); toast("💾 Idea guardada"); },
+    onDelete: it?async()=>{ await delItem(id); toast("🗑 Idea eliminada"); }:null
+  });
+}
+function openHookForm(id){
+  const it = id?byTipo("hooks").find(x=>x.id===id):null;
+  openForm({
+    title: it?"Editar hook":"Nuevo hook / CTA",
+    fields:[
+      {k:"hook",label:"Hook",type:"textarea",rows:2,ph:"Ej: Si haces esto, mira este video antes de seguir…"},
+      {k:"formato",label:"Formato",type:"select",options:FMT_IDEAS}
+    ],
+    values: it?it.data:{},
+    onSave: async d=>{ it?await updItem(id,d):await addItem("hooks",d); toast("💾 Hook guardado"); },
+    onDelete: it?async()=>{ await delItem(id); toast("🗑 Hook eliminado"); }:null
+  });
+}
+
+/* ============================================================
+   CÁPSULA DE RECURSOS
+   ============================================================ */
+function renderRecursos(el){
+  const rec = byTipo("recursos");
+  el.innerHTML = `
+  <div class="filterbar">
+    <span class="sub" style="font-size:12.5px;color:var(--texto-2)">Lead magnets, guías, plantillas y todo recurso que se entrega o se usa en el contenido.</span>
+    <span style="flex:1"></span>
+    <button class="btn primary" onclick="openRecForm()">＋ Nuevo recurso</button>
+  </div>
+  <div class="card">${rec.length?`
+    <table><thead><tr><th>Nombre del recurso</th><th>Problema a resolver</th><th>Link</th><th>Notas</th></tr></thead><tbody>${
+      rec.map(r=>`<tr onclick="openRecForm('${r.id}')">
+        <td style="font-weight:650">📎 ${esc(r.data.nombre)}</td>
+        <td style="max-width:280px;font-size:12.5px;color:var(--texto-2)">${esc(r.data.problema||"—")}</td>
+        <td>${linkA(r.data.link,"Abrir 🔗")}</td>
+        <td style="max-width:220px;font-size:12.5px;color:var(--texto-2)">${esc((r.data.notas||"").slice(0,80))}</td></tr>`).join("")
+    }</tbody></table>`
+    :`<div class="empty"><span class="big">📂</span>La cápsula está vacía. Agregá los recursos que van a alimentar historias y CTAs.</div>`}
+  </div>`;
+}
+function openRecForm(id){
+  const it = id?byTipo("recursos").find(x=>x.id===id):null;
+  openForm({
+    title: it?"Editar recurso":"Nuevo recurso",
+    fields:[
+      {k:"nombre",label:"Nombre del recurso",type:"text",ph:"Ej: Checklist para montar la tienda COD en Europa"},
+      {k:"problema",label:"Problema a resolver",type:"textarea",rows:2,ph:"¿Qué dolor resuelve este recurso?"},
+      {k:"link",label:"Link del recurso",type:"url",ph:"https://…"},
+      {k:"notas",label:"Notas",type:"textarea",rows:2}
+    ],
+    values: it?it.data:{},
+    onSave: async d=>{ it?await updItem(id,d):await addItem("recursos",d); toast("💾 Recurso guardado"); },
+    onDelete: it?async()=>{ await delItem(id); toast("🗑 Recurso eliminado"); }:null
+  });
+}
+
+/* ============================================================
+   VIGÍA DE CONTENIDO
+   ============================================================ */
+function renderVigia(el){
+  const nCola = byTipo("vigia_pendiente").length;
+  const tabs = `<div class="subtabs">
+    <button class="subtab ${VIGIA_TAB==="reportes"?"active":""}" onclick="VIGIA_TAB='reportes';render()">📋 Reportes diarios</button>
+    <button class="subtab ${VIGIA_TAB==="cola"?"active":""}" onclick="VIGIA_TAB='cola';render()">🔗 Links por analizar${nCola?` <span class="chip c-red" style="margin-left:4px">${nCola}</span>`:""}</button>
+    <button class="subtab ${VIGIA_TAB==="cuentas"?"active":""}" onclick="VIGIA_TAB='cuentas';render()">⚙️ Cuentas a vigilar</button>
+    <button class="subtab ${VIGIA_TAB==="importar"?"active":""}" onclick="VIGIA_TAB='importar';render()">📥 Importar del worker</button>
+  </div>`;
+  if(VIGIA_TAB==="cuentas") return renderVigiaCuentas(el,tabs);
+  if(VIGIA_TAB==="importar") return renderVigiaImport(el,tabs);
+  if(VIGIA_TAB==="cola") return renderVigiaCola(el,tabs);
+  renderVigiaReportes(el,tabs);
+}
+/* ---------- Cola de links: se pegan links → quedan pendientes de transcripción/análisis ---------- */
+function detectPlat(url){
+  if(/youtu\.?be/i.test(url)) return "YouTube";
+  if(/instagram\.com/i.test(url)) return "Instagram";
+  if(/tiktok\.com/i.test(url)) return "TikTok";
+  if(/facebook\.com|fb\.watch/i.test(url)) return "Facebook";
+  return "YouTube";
+}
+function fuenteOptions(){
+  const cuentas = byTipo("vigia_cuenta").map(c=>c.data.handle);
+  const refs = byTipo("funnel_ref").map(r=>r.data.nombre);
+  return [...new Set([...cuentas,...refs])];
+}
+function renderVigiaCola(el,tabs){
+  const pend = [...byTipo("vigia_pendiente")].reverse();
+  el.innerHTML = tabs + `
+  <div class="card"><div class="card-h">🔗 Pegar links para analizar</div>
+    <div class="card-b">
+      <p style="font-size:12.5px;color:var(--texto-2);line-height:1.6;margin-bottom:10px">
+        Pegá acá links de <b>YouTube</b> o <b>Instagram</b> (uno por línea). Quedan en cola y el sistema los transcribe
+        y les hace la ingeniería inversa completa (formato, ángulo, gancho, insight, idea para el cliente).
+        La plataforma se detecta sola por el link.</p>
+      <textarea id="cola-links" rows="4" placeholder="https://www.youtube.com/watch?v=…
+https://www.instagram.com/reel/…"></textarea>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center">
+        <label style="font-size:12px;font-weight:650;color:var(--texto-2)">Referente / cuenta</label>
+        <select id="cola-fuente">${["<option value=''>—</option>"].concat(fuenteOptions().map(f=>`<option>${esc(f)}</option>`)).join("")}</select>
+        <input type="text" id="cola-fuente-libre" placeholder="…u otra cuenta (@handle)" style="width:190px">
+        <span style="flex:1"></span>
+        <button class="btn primary" onclick="addCola()">🔗 Mandar a la cola</button>
+      </div>
+    </div>
+  </div>
+  <div class="section-h">⏳ En cola <span class="hint">${pend.length} links esperando análisis</span></div>
+  ${pend.length?`<div class="card"><table><thead><tr><th></th><th>Link</th><th>Referente / cuenta</th><th>Agregado</th><th>Acciones</th></tr></thead><tbody>${
+    pend.map(p=>`<tr style="cursor:default">
+      <td style="width:34px">${logoSVG(p.data.plataforma,20)}</td>
+      <td style="max-width:340px;overflow:hidden;text-overflow:ellipsis">${linkA(p.data.link, p.data.link.replace(/^https?:\/\/(www\.)?/,"").slice(0,55))}</td>
+      <td>${chip(p.data.fuente||"—")}</td>
+      <td style="white-space:nowrap;font-size:12px;color:var(--texto-2)">${fmtDate(p.data.fecha)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn sm" onclick="analizarPendiente('${p.id}')">🔬 Analizar</button>
+        <button class="icon-btn" onclick="if(confirm('¿Quitar de la cola?')){delItem('${p.id}').then(render)}">🗑</button>
+      </td></tr>`).join("")
+  }</tbody></table></div>`
+  :`<div class="card"><div class="empty"><span class="big">🔗</span>Cola vacía. Pegá links arriba y quedan listos para la próxima corrida de análisis.</div></div>`}`;
+}
+async function addCola(){
+  const raw = document.getElementById("cola-links").value.trim();
+  if(!raw) return toast("Pegá al menos un link");
+  const fuente = document.getElementById("cola-fuente-libre").value.trim() || document.getElementById("cola-fuente").value;
+  const links = raw.split(/\s+/).filter(l=>/^https?:\/\//i.test(l));
+  if(!links.length) return toast("⚠️ No encontré links válidos (tienen que empezar con http)");
+  for(const link of links){
+    await addItem("vigia_pendiente",{link, plataforma:detectPlat(link), fuente, fecha:iso()});
+  }
+  toast(`🔗 ${links.length} link${links.length>1?"s":""} en cola`);
+  render();
+}
+function analizarPendiente(pid){
+  const p = byTipo("vigia_pendiente").find(x=>x.id===pid);
+  if(!p) return;
+  const cuentas = fuenteOptions();
+  openForm({
+    title:"🔬 Analizar link de la cola",
+    fields:[
+      {k:"titulo",label:"Título del video",type:"text"},
+      {k:"cuenta",label:"Cuenta",type:"select",options:cuentas,half:true},
+      {k:"plataforma",label:"Plataforma",type:"select",options:PLATAFORMAS,half:true},
+      {k:"fecha",label:"Fecha del reporte",type:"date",half:true},
+      {k:"formato",label:"Formato",type:"select",options:FMT_VIGIA,half:true},
+      {k:"link",label:"Link del video",type:"url"},
+      {k:"angulo",label:"📐 Ángulo — el tema que ataca",type:"textarea",rows:2},
+      {k:"gancho",label:"🪝 Gancho — cómo abre para retener",type:"textarea",rows:2},
+      {k:"avatar",label:"👤 Para quién — avatar al que le habla",type:"textarea",rows:2},
+      {k:"intencion",label:"🧠 Por qué lo dice — intención / mecanismo",type:"textarea",rows:2},
+      {k:"genera",label:"⚡ Qué genera — deseo, alivio, identificación, urgencia…",type:"textarea",rows:2},
+      {k:"insight",label:"💎 Insight — el aprendizaje game-changer",type:"textarea",rows:2},
+      {k:"idea",label:"🎯 Idea para el cliente — reversión con su autoridad",type:"textarea",rows:2},
+      {k:"transcripcion",label:"📜 Transcripción completa",type:"textarea",rows:6}
+    ],
+    values:{link:p.data.link, cuenta:p.data.fuente||"", plataforma:p.data.plataforma, fecha:iso()},
+    onSave: async d=>{
+      await addItem("vigia_analisis",d);
+      await delItem(pid);
+      VIGIA_TAB="reportes";
+      toast("🔬 Análisis guardado y link sacado de la cola");
+    },
+    onDelete: async()=>{ await delItem(pid); toast("🗑 Quitado de la cola"); }
+  });
+}
+function renderVigiaCuentas(el,tabs){
+  const ctas = byTipo("vigia_cuenta");
+  el.innerHTML = tabs + `
+  <div class="filterbar">
+    <span style="font-size:12.5px;color:var(--texto-2)">Las cuentas de referentes y competencia que el espía revisa todos los días. Editá cuando querás — la próxima corrida lo respeta.</span>
+    <span style="flex:1"></span>
+    <button class="btn primary" onclick="openCuentaForm()">＋ Vigilar cuenta</button>
+  </div>
+  ${ctas.length?`<div class="acc-grid">${ctas.map(c=>`
+    <div class="acc-card" style="cursor:pointer" onclick="openCuentaForm('${c.id}')">
+      ${logoSVG(c.data.plataforma,26)}
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:750;font-size:13.5px">${esc(c.data.handle)}</div>
+        <div style="font-size:11.5px;color:var(--texto-2)">${esc(c.data.nombre||c.data.plataforma)} · ${byTipo("vigia_analisis").filter(a=>a.data.cuenta===c.data.handle).length} videos analizados</div>
+      </div>
+      ${chip(c.data.activa===false?"Pausada":"Activa")}
+    </div>`).join("")}</div>`
+  :`<div class="card"><div class="empty"><span class="big">⚙️</span>Todavía no hay cuentas vigiladas.<br>Agregá los @ de Instagram y canales de YouTube de la competencia del nicho del cliente.</div></div>`}`;
+}
+function openCuentaForm(id){
+  const it = id?byTipo("vigia_cuenta").find(x=>x.id===id):null;
+  openForm({
+    title: it?"Editar cuenta vigilada":"Vigilar nueva cuenta",
+    fields:[
+      {k:"handle",label:"@ / canal",type:"text",ph:"Ej: @referente o youtube.com/@canal"},
+      {k:"nombre",label:"Nombre",type:"text",ph:"Nombre del referente",half:true},
+      {k:"plataforma",label:"Plataforma",type:"select",options:PLATAFORMAS,half:true,def:"YouTube"},
+      {k:"activa",label:"Estado",type:"select",options:[{v:"true",l:"Activa"},{v:"false",l:"Pausada"}],def:"true"},
+      {k:"notas",label:"Notas",type:"textarea",rows:2,ph:"Por qué vigilamos esta cuenta…"}
+    ],
+    values: it?{...it.data,activa:String(it.data.activa!==false)}:{},
+    onSave: async d=>{ d.activa = d.activa!=="false"; it?await updItem(id,d):await addItem("vigia_cuenta",d); toast("🔭 Cuenta guardada"); },
+    onDelete: it?async()=>{ await delItem(id); toast("🗑 Cuenta eliminada"); }:null
+  });
+}
+function renderVigiaReportes(el,tabs){
+  const anal = [...byTipo("vigia_analisis")].sort((a,b)=>String(b.data.fecha||"").localeCompare(String(a.data.fecha||"")));
+  const groups = {};
+  anal.forEach(a=>{ const f=a.data.fecha||"Sin fecha"; (groups[f]=groups[f]||[]).push(a); });
+  el.innerHTML = tabs + `
+  <div class="filterbar">
+    <span style="font-size:12.5px;color:var(--texto-2)">Ingeniería inversa de lo que publica la competencia: no cuenta likes, lee el guion.</span>
+    <span style="flex:1"></span>
+    <button class="btn primary" onclick="openAnalisisForm()">＋ Análisis manual</button>
+  </div>
+  ${anal.length?Object.entries(groups).map(([f,items])=>`
+    <div class="date-group">🗓 ${f==="Sin fecha"?f:fmtDate(f)} <span class="chip c-gray">${items.length} videos</span><div class="line"></div></div>
+    ${items.map(a=>{
+      const d=a.data;
+      return `<div class="analysis" id="an-${a.id}">
+      <div class="a-h" onclick="document.getElementById('an-${a.id}').classList.toggle('open')">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          ${logoSVG(d.plataforma||"YouTube",20)}
+          <div style="min-width:0">
+            <div style="font-weight:750;font-size:13.5px;overflow:hidden;text-overflow:ellipsis">${esc(d.titulo||"(sin título)")}</div>
+            <div style="font-size:11.5px;color:var(--texto-2)">${esc(d.cuenta||"")} ${d.tipo==="incidencia"?"· ⚠️ incidencia":""}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${chip(d.formato)}${d.link?linkA(d.link,"Ver 🔗"):""}
+          <button class="icon-btn" onclick="event.stopPropagation();openAnalisisForm('${a.id}')">✏️</button>
+        </div>
+      </div>
+      <div class="a-b">
+        ${d.tipo==="incidencia"
+          ? `<div class="field-pair"><b>⚠️ Incidencia</b><span>${esc(d.insight||d.gancho||"Cuenta no accesible ese día.")}</span></div>`
+          : `
+        <div class="field-pair"><b>🎬 Formato</b><span>${esc(d.formato||"—")}</span></div>
+        <div class="field-pair"><b>📐 Ángulo</b><span>${esc(d.angulo||"—")}</span></div>
+        <div class="field-pair"><b>🪝 Gancho</b><span>${esc(d.gancho||"—")}</span></div>
+        <div class="field-pair"><b>👤 Para quién</b><span>${esc(d.avatar||"—")}</span></div>
+        <div class="field-pair"><b>🧠 Por qué lo dice</b><span>${esc(d.intencion||"—")}</span></div>
+        <div class="field-pair"><b>⚡ Qué genera</b><span>${esc(d.genera||"—")}</span></div>
+        <div class="field-pair"><b>💎 Insight</b><span style="font-weight:650">${esc(d.insight||"—")}</span></div>
+        <div class="field-pair" style="border-bottom:none"><b>🎯 Idea para el cliente</b><span style="font-weight:650;color:#9A3412">${esc(d.idea||"—")}</span></div>
+        ${d.transcripcion?`<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--texto-2)">📜 Ver transcripción completa</summary><div class="transcript">${esc(d.transcripcion)}</div></details>`:""}`}
+      </div></div>`;
+    }).join("")}`).join("")
+  :`<div class="card"><div class="empty"><span class="big">🔭</span>Sin reportes todavía.<br>Cuando el worker corra (o carguéis un análisis manual), acá aparece el desglose diario por video: formato, ángulo, gancho, insight e idea lista para el cliente.</div></div>`}`;
+}
+function openAnalisisForm(id){
+  const it = id?byTipo("vigia_analisis").find(x=>x.id===id):null;
+  const cuentas = byTipo("vigia_cuenta").map(c=>c.data.handle);
+  openForm({
+    title: it?"Editar análisis":"Nuevo análisis de video",
+    fields:[
+      {k:"titulo",label:"Título del video",type:"text"},
+      {k:"cuenta",label:"Cuenta",type:"select",options:cuentas,half:true},
+      {k:"plataforma",label:"Plataforma",type:"select",options:PLATAFORMAS,half:true,def:"YouTube"},
+      {k:"fecha",label:"Fecha del reporte",type:"date",half:true},
+      {k:"formato",label:"Formato",type:"select",options:FMT_VIGIA,half:true},
+      {k:"link",label:"Link del video",type:"url",ph:"https://…"},
+      {k:"angulo",label:"📐 Ángulo — el tema que ataca",type:"textarea",rows:2},
+      {k:"gancho",label:"🪝 Gancho — cómo abre para retener",type:"textarea",rows:2},
+      {k:"avatar",label:"👤 Para quién — avatar al que le habla",type:"textarea",rows:2},
+      {k:"intencion",label:"🧠 Por qué lo dice — intención / mecanismo",type:"textarea",rows:2},
+      {k:"genera",label:"⚡ Qué genera — deseo, alivio, identificación, urgencia…",type:"textarea",rows:2},
+      {k:"insight",label:"💎 Insight — el aprendizaje game-changer",type:"textarea",rows:2},
+      {k:"idea",label:"🎯 Idea para el cliente — reversión con su autoridad",type:"textarea",rows:2},
+      {k:"transcripcion",label:"📜 Transcripción completa",type:"textarea",rows:6}
+    ],
+    values: it?it.data:{fecha:iso()},
+    onSave: async d=>{ it?await updItem(id,d):await addItem("vigia_analisis",d); toast("🔭 Análisis guardado"); },
+    onDelete: it?async()=>{ await delItem(id); toast("🗑 Análisis eliminado"); }:null
+  });
+}
+function renderVigiaImport(el,tabs){
+  el.innerHTML = tabs + `
+  <div class="card"><div class="card-h">📥 Importar reporte del worker (JSON)</div>
+    <div class="card-b">
+      <p style="font-size:12.5px;color:var(--texto-2);line-height:1.6;margin-bottom:12px">
+        Pegá acá el JSON que genera el worker de la Vigía en tu Mac y se cargan todos los análisis del día de un solo golpe.
+        Formato esperado: una lista <code>[ ... ]</code> de objetos con
+        <code>fecha, cuenta, plataforma, titulo, link, formato, angulo, gancho, avatar, intencion, genera, insight, idea, transcripcion</code>.</p>
+      <textarea id="import-json" rows="10" placeholder='[{"fecha":"2026-07-08","cuenta":"@referente","plataforma":"YouTube","titulo":"...","insight":"...","idea":"..."}]'></textarea>
+      <div style="margin-top:12px;display:flex;gap:10px">
+        <button class="btn primary" onclick="importVigia()">📥 Importar análisis</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function importVigia(){
+  const raw = document.getElementById("import-json").value.trim();
+  if(!raw) return toast("Pegá el JSON primero");
+  let arr;
+  try{ arr = JSON.parse(raw); }catch(e){ return toast("⚠️ JSON inválido — revisalo"); }
+  if(!Array.isArray(arr)) arr = [arr];
+  let n=0;
+  for(const o of arr){
+    if(typeof o!=="object"||!o) continue;
+    await addItem("vigia_analisis",{
+      fecha:o.fecha||iso(), cuenta:o.cuenta||"", plataforma:o.plataforma||"YouTube",
+      titulo:o.titulo||"", link:o.link||"", formato:o.formato||"",
+      angulo:o.angulo||"", gancho:o.gancho||"", avatar:o.avatar||o.para_quien||"",
+      intencion:o.intencion||o.por_que||"", genera:o.genera||"", insight:o.insight||"",
+      idea:o.idea||o.idea_cliente||"", transcripcion:o.transcripcion||o.transcript||"",
+      tipo:o.tipo||"analisis"
+    });
+    // si el link estaba en la cola, lo saca solo
+    if(o.link){
+      const p = byTipo("vigia_pendiente").find(x=>x.data.link===o.link);
+      if(p) await delItem(p.id);
+    }
+    n++;
+  }
+  toast(`📥 ${n} análisis importados`);
+  VIGIA_TAB="reportes"; render();
+}
+
+/* ============================================================
+   FUNNEL HACKING
+   ============================================================ */
+function renderFunnel(el){
+  if(FUNNEL_REF){
+    const ref = byTipo("funnel_ref").find(x=>x.id===FUNNEL_REF);
+    if(ref) return renderFunnelDetail(el, ref);
+    FUNNEL_REF = null;
+  }
+  const refs = byTipo("funnel_ref");
+  el.innerHTML = `
+  <div class="filterbar">
+    <span style="font-size:12.5px;color:var(--texto-2)">Referentes bajo la lupa: entender su sistema completo — tráfico, funnel, oferta — para convertir a tu marca en el referente #1 de su nicho.</span>
+    <span style="flex:1"></span>
+    <button class="btn primary" onclick="openRefForm()">＋ Nuevo referente</button>
+  </div>
+  ${refs.length?`<div class="ref-grid">${refs.map(r=>{
+    const d=r.data, et=(d.etapas||[]).length, ob=(d.obs||[]).length;
+    return `<div class="ref-card" onclick="FUNNEL_REF='${r.id}';render()">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div class="nm">${esc(d.nombre)}</div><div class="nic">${esc(d.nicho||"")}</div></div>
+        <div style="display:flex;gap:5px">${d.ig?logoSVG("Instagram",18):""}${d.yt?logoSVG("YouTube",18):""}</div>
+      </div>
+      <div style="font-size:12px;color:var(--texto-2);line-height:1.5;margin-bottom:12px">${esc((d.objetivo||"").slice(0,110))}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="chip c-red">🔀 ${et} etapas de funnel</span>
+        <span class="chip c-blue">👁 ${ob} observaciones</span>
+        ${d.cadencia?`<span class="chip c-yellow">📅 ${esc(d.cadencia.slice(0,30))}</span>`:""}
+      </div>
+    </div>`;}).join("")}</div>`
+  :`<div class="card"><div class="empty"><span class="big">🕵️</span>Todavía no hay referentes en la mira.<br>Agregá a los 3-5 referentes cuyo sistema queremos descifrar.</div></div>`}`;
+}
+function openRefForm(id){
+  const it = id?byTipo("funnel_ref").find(x=>x.id===id):null;
+  openForm({
+    title: it?"Editar referente":"Nuevo referente a hackear",
+    fields:[
+      {k:"nombre",label:"Nombre",type:"text",ph:"Ej: Referente X"},
+      {k:"nicho",label:"Nicho",type:"text",ph:"Ej: Imagen personal / negocios",half:true},
+      {k:"cadencia",label:"Cadencia de publicación",type:"text",ph:"Ej: 3 YT lifestyle + 2 valor / semana",half:true},
+      {k:"ig",label:"Instagram",type:"url",ph:"https://instagram.com/…",half:true},
+      {k:"yt",label:"YouTube",type:"url",ph:"https://youtube.com/@…",half:true},
+      {k:"otros",label:"Otros links (landing, comunidad…)",type:"textarea",rows:2},
+      {k:"objetivo",label:"¿Por qué lo vigilamos? ¿Qué queremos aprender de su sistema?",type:"textarea",rows:3}
+    ],
+    values: it?it.data:{},
+    onSave: async d=>{
+      if(it){ await updItem(id,{...it.data,...d}); }
+      else { const ni=await addItem("funnel_ref",{...d,etapas:[],obs:[]}); FUNNEL_REF=ni.id; }
+      toast("🕵️ Referente guardado");
+    },
+    onDelete: it?async()=>{ await delItem(id); FUNNEL_REF=null; toast("🗑 Referente eliminado"); }:null
+  });
+}
+function renderFunnelDetail(el, ref){
+  const d = ref.data;
+  const etapas = d.etapas||[];
+  const obs = [...(d.obs||[])].sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||"")));
+  el.innerHTML = `
+  <button class="btn sm ghost" onclick="FUNNEL_REF=null;render()" style="margin-bottom:16px">← Volver a referentes</button>
+  <div class="card"><div class="card-b" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
+    <div>
+      <div style="font-size:19px;font-weight:800">${esc(d.nombre)}</div>
+      <div style="font-size:13px;color:var(--texto-2)">${esc(d.nicho||"")}</div>
+      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+        ${d.ig?`<a class="link-a" href="${esc(d.ig)}" target="_blank" style="display:inline-flex;align-items:center;gap:5px">${logoSVG("Instagram",15)} Instagram</a>`:""}
+        ${d.yt?`<a class="link-a" href="${esc(d.yt)}" target="_blank" style="display:inline-flex;align-items:center;gap:5px">${logoSVG("YouTube",15)} YouTube</a>`:""}
+        ${d.cadencia?`<span class="chip c-yellow">📅 ${esc(d.cadencia)}</span>`:""}
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" onclick="colaDesdeRef('${ref.id}')">🔗 Mandar link a analizar</button>
+      <button class="btn" onclick="openRefForm('${ref.id}')">✏️ Editar referente</button>
+    </div>
+  </div>
+  ${d.objetivo?`<div style="padding:0 18px 16px;font-size:13px;color:var(--texto-2);line-height:1.6">🎯 ${esc(d.objetivo)}</div>`:""}
+  </div>
+
+  <div class="section-h">🔀 Mapa del funnel <span class="hint">el sistema completo, etapa por etapa</span></div>
+  <div class="card"><div class="card-b">
+    ${etapas.length?`<div class="funnel-flow">${etapas.map((e,i)=>`
+      <div class="f-stage">
+        <div class="rail"><div class="bubble">${canalIcon(e.canal)}</div>${i<etapas.length-1?'<div class="stem"></div>':""}</div>
+        <div class="stg-body"><div class="stg-card">
+          <div class="stg-t">${esc(e.titulo||e.canal)} ${chip(e.canal)}
+            <span class="stage-actions">
+              ${i>0?`<button class="icon-btn" onclick="moveEtapa('${ref.id}',${i},-1)">↑</button>`:""}
+              ${i<etapas.length-1?`<button class="icon-btn" onclick="moveEtapa('${ref.id}',${i},1)">↓</button>`:""}
+              <button class="icon-btn" onclick="openEtapaForm('${ref.id}',${i})">✏️</button>
+              <button class="icon-btn" onclick="delEtapa('${ref.id}',${i})">🗑</button>
+            </span></div>
+          ${e.detalle?`<div class="stg-d">${esc(e.detalle)}</div>`:""}
+          ${e.link?`<div style="margin-top:5px">${linkA(e.link,"Ver etapa 🔗")}</div>`:""}
+        </div></div>
+      </div>`).join("")}</div>`
+    :`<div class="empty"><span class="big">🔀</span>Funnel sin mapear. Agregá la primera etapa: ¿por dónde entra el tráfico?</div>`}
+    <button class="btn primary sm" onclick="openEtapaForm('${ref.id}')">＋ Agregar etapa</button>
+  </div></div>
+
+  <div class="section-h">👁 Observaciones <span class="hint">qué está publicando y con qué frecuencia</span></div>
+  <div class="card">
+    <div class="card-h"><span class="sub">${obs.length} observaciones registradas</span>
+      <button class="btn primary sm" onclick="openObsForm('${ref.id}')">＋ Nueva observación</button></div>
+    ${obs.length?`<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Título / Qué publicó</th><th>Link</th><th>Notas</th><th></th></tr></thead><tbody>${
+      obs.map((o)=>{
+        const realIdx = (d.obs||[]).indexOf(o);
+        return `<tr onclick="openObsForm('${ref.id}',${realIdx})">
+        <td style="white-space:nowrap">${fmtDate(o.fecha)}</td>
+        <td>${chip(o.tipo)}</td>
+        <td style="font-weight:600;max-width:260px">${esc(o.titulo||"—")}</td>
+        <td>${linkA(o.link,"🔗")}</td>
+        <td style="max-width:240px;font-size:12px;color:var(--texto-2)">${esc((o.notas||"").slice(0,90))}</td>
+        <td><button class="icon-btn" onclick="event.stopPropagation();delObs('${ref.id}',${realIdx})">🗑</button></td></tr>`;
+      }).join("")
+    }</tbody></table>`:`<div class="empty">Sin observaciones. Registrá cada post/video que sube para descifrar su cadencia real.</div>`}
+  </div>`;
+}
+function openEtapaForm(refId, idx){
+  const ref = byTipo("funnel_ref").find(x=>x.id===refId);
+  const et = (idx!==undefined)?(ref.data.etapas||[])[idx]:null;
+  openForm({
+    title: et?"Editar etapa":"Nueva etapa del funnel",
+    fields:[
+      {k:"canal",label:"Canal / Tipo de etapa",type:"select",options:CANALES_FUNNEL},
+      {k:"titulo",label:"Título",type:"text",ph:"Ej: 3 videos de lifestyle + 2 de valor por semana"},
+      {k:"detalle",label:"Detalle — qué pasa exactamente en esta etapa",type:"textarea",rows:3,ph:"Ej: Todos los videos llevan CTA a la descripción → landing X…"},
+      {k:"link",label:"Link (si aplica)",type:"url",ph:"https://…"}
+    ],
+    values: et||{},
+    onSave: async v=>{
+      const etapas = ref.data.etapas||[];
+      if(et) etapas[idx]=v; else etapas.push(v);
+      await updItem(refId,{...ref.data,etapas});
+      toast("🔀 Etapa guardada");
+    }
+  });
+}
+async function moveEtapa(refId,i,dir){
+  const ref = byTipo("funnel_ref").find(x=>x.id===refId);
+  const e = ref.data.etapas; const j=i+dir;
+  [e[i],e[j]]=[e[j],e[i]];
+  await updItem(refId,ref.data); render();
+}
+async function delEtapa(refId,i){
+  if(!confirm("¿Eliminar esta etapa?")) return;
+  const ref = byTipo("funnel_ref").find(x=>x.id===refId);
+  ref.data.etapas.splice(i,1);
+  await updItem(refId,ref.data); render();
+}
+function openObsForm(refId, idx){
+  const ref = byTipo("funnel_ref").find(x=>x.id===refId);
+  const ob = (idx!==undefined)?(ref.data.obs||[])[idx]:null;
+  openForm({
+    title: ob?"Editar observación":"Nueva observación",
+    fields:[
+      {k:"fecha",label:"Fecha",type:"date",half:true},
+      {k:"tipo",label:"Tipo",type:"select",options:TIPOS_OBS,half:true},
+      {k:"titulo",label:"Título / Qué publicó",type:"text"},
+      {k:"link",label:"Link",type:"url",ph:"https://…"},
+      {k:"notas",label:"Notas — qué aprendimos de esto",type:"textarea",rows:3}
+    ],
+    values: ob||{fecha:iso()},
+    onSave: async v=>{
+      const obs = ref.data.obs||[];
+      if(ob) obs[idx]=v; else obs.push(v);
+      await updItem(refId,{...ref.data,obs});
+      toast("👁 Observación guardada");
+    }
+  });
+}
+async function colaDesdeRef(refId){
+  const ref = byTipo("funnel_ref").find(x=>x.id===refId);
+  const raw = prompt("Pegá el link (YouTube / Instagram) de "+ref.data.nombre+" — o varios separados por espacio:");
+  if(!raw) return;
+  const links = raw.trim().split(/\s+/).filter(l=>/^https?:\/\//i.test(l));
+  if(!links.length) return toast("⚠️ No encontré links válidos");
+  for(const link of links){
+    await addItem("vigia_pendiente",{link, plataforma:detectPlat(link), fuente:ref.data.nombre, fecha:iso()});
+  }
+  toast(`🔗 ${links.length} link${links.length>1?"s":""} de ${ref.data.nombre} en cola de análisis`);
+  render();
+}
+async function delObs(refId,i){
+  if(!confirm("¿Eliminar esta observación?")) return;
+  const ref = byTipo("funnel_ref").find(x=>x.id===refId);
+  ref.data.obs.splice(i,1);
+  await updItem(refId,ref.data); render();
+}
+
+/* ============================================================
+   CONFIG
+   ============================================================ */
+function renderConfig(el){
+  el.innerHTML = `
+  <div class="grid2">
+    <div class="card"><div class="card-h">📅 Semanas del planificador</div><div class="card-b">
+      <p style="font-size:12.5px;color:var(--texto-2);margin-bottom:8px">Las opciones de "Semana" en los planificadores (ej: JUL 1, AGO 2…).</p>
+      <div style="display:flex;gap:8px"><input type="text" id="new-semana" placeholder="Ej: SEP 1" style="flex:1"><button class="btn sm primary" onclick="addSemana()">＋</button></div>
+      <div class="tag-mgr">${CONFIG.semanas.map((s,i)=>`<span class="tg">${esc(s)}<button onclick="delSemana(${i})">✕</button></span>`).join("")}</div>
+    </div></div>
+
+    <div class="card"><div class="card-h">☁️ Conexión</div><div class="card-b" style="font-size:13px;line-height:1.7;color:var(--texto-2)">
+      ${sb?`<b style="color:var(--verde-txt)">● Conectado a Supabase</b> — los datos se guardan en la nube y se sincronizan en tiempo real entre dispositivos.`
+          :`<b>● Modo local</b> — los datos viven en este navegador (localStorage).<br>Para pasarlo a la nube: corré <code>el SQL de la nube</code> en Supabase y cambiá <code>USAR_NUBE</code> a <code>true</code> en <code>index.html</code>.`}
+    </div></div>
+  </div>
+
+  <div class="card"><div class="card-h">🧰 Datos</div><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" onclick="exportBackup()">⬇️ Exportar backup (JSON)</button>
+    <button class="btn" onclick="document.getElementById('import-backup').click()">⬆️ Importar backup</button>
+    <input type="file" id="import-backup" accept=".json" style="display:none" onchange="importBackup(this)">
+    <button class="btn danger" onclick="wipeAll()">🗑 Borrar todo</button>
+  </div></div>`;
+}
+async function addSemana(){
+  const v = document.getElementById("new-semana").value.trim();
+  if(!v) return;
+  if(!CONFIG.semanas.includes(v)) CONFIG.semanas.push(v);
+  await saveConfig(); render();
+}
+async function delSemana(i){ CONFIG.semanas.splice(i,1); await saveConfig(); render(); }
+function exportBackup(){
+  const blob = new Blob([JSON.stringify({items:ITEMS,config:CONFIG},null,2)],{type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "plantilla-content-os-"+iso()+".json";
+  a.click();
+  toast("⬇️ Backup exportado");
+}
+function importBackup(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = async ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(!d.items) throw 0;
+      if(!confirm("Esto reemplaza los datos actuales por los del backup. ¿Seguimos?")) return;
+      ITEMS = d.items; CONFIG = Object.assign(defaultConfig(), d.config||{});
+      if(sb){
+        await sb.from("os_plantilla_items").delete().neq("tipo","__none__");
+        for(const it of ITEMS) await sb.from("os_plantilla_items").insert({id:it.id,tipo:it.tipo,data:it.data});
+        await saveConfig();
+      } else saveLocal();
+      render(); toast("⬆️ Backup importado");
+    }catch(e){ toast("⚠️ Archivo inválido"); }
+  };
+  r.readAsText(f);
+}
+async function wipeAll(){
+  if(!confirm("⚠️ Esto borra TODO el contenido del Content OS. ¿Estás seguro?")) return;
+  if(!confirm("Última confirmación: se borra todo. ¿Dale?")) return;
+  ITEMS = []; CONFIG = emptyConfig();
+  if(sb){ await sb.from("os_plantilla_items").delete().neq("tipo","__none__"); await saveConfig(); }
+  else { saveLocal(); }
+  render(); toast("🗑 Todo borrado — arrancamos de cero");
+}
+
+/* ============================================================
+   IA DE CONTENIDO — chat con memoria continua + aprendizajes
+   - Historial: content_items tipo "ia_chat" (nube) o localStorage (local)
+   - Aprendizajes: content_items tipo "ia_memoria" → se inyectan al
+     system prompt en cada llamada → la IA mejora con cada guion/feedback
+   - Endpoint: Supabase Edge Function "ia-content-chat" (ver carpeta supabase/)
+   ============================================================ */
+const IA_ENDPOINT = null; // falta desplegar la función ia-content-chat en nuestra base
+const IA_LOCAL_KEY = "plantilla_ia_chat_v1";
+let IA_MSGS = [];
+let IA_BUSY = false;
+
+function loadIAChat(){
+  if(sb){
+    IA_MSGS = byTipo("ia_chat").map(x=>({role:x.data.role, text:x.data.text, ts:x.data.ts, id:x.id}));
+    IA_MSGS.sort((a,b)=>(a.ts||0)-(b.ts||0));
+  } else {
+    try{ IA_MSGS = JSON.parse(localStorage.getItem(IA_LOCAL_KEY))||[]; }catch(e){ IA_MSGS=[]; }
+  }
+}
+async function pushIAMsg(role,text){
+  const m = {role, text, ts:Date.now()};
+  IA_MSGS.push(m);
+  if(sb) await addItem("ia_chat", m);
+  else { try{ localStorage.setItem(IA_LOCAL_KEY, JSON.stringify(IA_MSGS.slice(-200))); }catch(e){} }
+  renderIAChat();
+}
+function toggleIA(){
+  const p = document.getElementById("ia-panel");
+  p.classList.toggle("open");
+  if(p.classList.contains("open")){
+    loadIAChat(); renderIAChat(); renderIAQuick();
+    document.getElementById("ia-ctx-lbl").textContent = "Contexto: "+TITLES[VIEW].replace(/^[^\s]+ /,"");
+    setTimeout(()=>document.getElementById("ia-input").focus(),250);
+  }
+}
+function renderIAChat(){
+  const box = document.getElementById("ia-msgs");
+  const hello = `Hola, soy la IA de contenido de tu marca. Escribime para crear guiones, hooks, ángulos, historias, o pegame un link para mandarlo a transcripción. Todo lo que aprendamos juntos queda guardado.`;
+  box.innerHTML = (IA_MSGS.length?"":`<div class="ia-msg ia">${esc(hello)}</div>`) +
+    IA_MSGS.map((m,i)=>{
+      if(m.role==="sys") return `<div class="ia-msg sys">${esc(m.text)}</div>`;
+      const acts = m.role==="ia" ? `<div class="m-actions">
+        <button onclick="saveAprendizaje(${i})">🧠 Guardar como aprendizaje</button>
+        <button onclick="navigator.clipboard.writeText(IA_MSGS[${i}].text);toast('📋 Copiado')">📋 Copiar</button>
+      </div>` : "";
+      return `<div class="ia-msg ${m.role}">${esc(m.text)}${acts}</div>`;
+    }).join("") +
+    (IA_BUSY?`<div class="ia-msg ia"><span class="ia-typing"><span></span><span></span><span></span></span></div>`:"");
+  box.scrollTop = box.scrollHeight;
+}
+const IA_QUICK = {
+  dash:      ["📊 ¿Cómo vamos esta semana?","💡 Dame 5 ideas para tu marca"],
+  estrategia:["🧭 Proponeme ángulos nuevos","🎯 Afiná la idea núcleo"],
+  corto:     ["✍️ Guion nuevo","🪝 Mejorá este hook","📅 Armá el calendario de la semana"],
+  historias: ["📲 Secuencia de historias de hoy","🙋 Armá un hand raiser"],
+  ideas:     ["🪝 Dame 10 hooks para tu marca","💡 ¿Qué formato pruebo esta semana?"],
+  recursos:  ["🧲 Ideas de lead magnet"],
+  vigia:     ["🔬 Analizá los links de la cola","💎 Resumí los insights de la semana"],
+  funnel:    ["🕵️ ¿Qué patrón ves en los referentes?","🔀 ¿Qué le falta al funnel de tu marca?"],
+  config:    ["❓ ¿Qué podés hacer por mí?"]
+};
+function renderIAQuick(){
+  document.getElementById("ia-quick").innerHTML = (IA_QUICK[VIEW]||[]).map(q=>
+    `<button onclick="document.getElementById('ia-input').value='${esc(q.replace(/^[^\s]+ /,""))}';sendIA()">${esc(q)}</button>`).join("");
+}
+async function saveAprendizaje(i){
+  const texto = IA_MSGS[i].text;
+  await addItem("ia_memoria",{texto, fecha:iso(), origen:"chat"});
+  toast("🧠 Aprendizaje guardado — la IA lo usa de ahora en adelante");
+}
+/* Contexto que la IA recibe de la sección actual (datos reales, resumidos) */
+function iaContexto(){
+  const lite = (arr,f) => arr.slice(-30).map(f);
+  return {
+    cliente: CONFIG.cliente || BRAND.cliente,
+    seccion: TITLES[VIEW],
+    idea_nucleo: CONFIG.idea_nucleo,
+    identidad: CONFIG.identidad,
+    comunicacion: CONFIG.comunicacion,
+    avatar: CONFIG.avatar,
+    matriz: lite(byTipo("matriz"), m=>({angulo:m.data.angulo,cat:m.data.categoria,rel:m.data.relevancia})),
+    youtube: lite(byTipo("youtube"), y=>({tema:y.data.tema,formato:y.data.formato,titulo:y.data.titulo,estado:y.data.estado,fecha:y.data.fecha})),
+    corto: lite(byTipo("corto"), c=>({tema:c.data.tema,formato:c.data.formato,dia:c.data.dia,semana:c.data.semana,estado:c.data.estado,hook:c.data.hook})),
+    historias: lite(byTipo("historias"), h=>({tema:h.data.tema,accionable:h.data.accionable,dia:h.data.dia,leads:h.data.cant_leads})),
+    hooks: lite(byTipo("hooks"), h=>h.data.hook),
+    vigia_insights: lite(byTipo("vigia_analisis"), a=>({titulo:a.data.titulo,cuenta:a.data.cuenta,insight:a.data.insight,idea:a.data.idea,angulo:a.data.angulo,gancho:a.data.gancho})),
+    cola: byTipo("vigia_pendiente").map(p=>({link:p.data.link,fuente:p.data.fuente})),
+    referentes: byTipo("funnel_ref").map(r=>({nombre:r.data.nombre,cadencia:r.data.cadencia,etapas:(r.data.etapas||[]).map(e=>e.canal)})),
+    aprendizajes: byTipo("ia_memoria").slice(-40).map(m=>m.data.texto)
+  };
+}
+async function sendIA(){
+  const inp = document.getElementById("ia-input");
+  const msg = inp.value.trim();
+  if(!msg || IA_BUSY) return;
+  inp.value = "";
+  await pushIAMsg("user", msg);
+
+  // Links pegados → directo a la cola de la Vigía
+  const links = msg.match(/https?:\/\/[^\s]+/g)||[];
+  const vidLinks = links.filter(l=>/youtu|instagram|tiktok|fb\.watch|facebook/i.test(l));
+  if(vidLinks.length){
+    for(const link of vidLinks) await addItem("vigia_pendiente",{link, plataforma:detectPlat(link), fuente:"", fecha:iso()});
+    await pushIAMsg("sys", `🔗 ${vidLinks.length} link${vidLinks.length>1?"s":""} en cola de la Vigía para transcripción`);
+  }
+
+  if(!IA_ENDPOINT){
+    await pushIAMsg("ia","⚙️ Todavía estoy en modo local (sin backend). Para activarme: conectá Supabase, desplegá la función ia-content-chat con tu ANTHROPIC_API_KEY (está todo en el README, sección 5) y quedo viva acá adentro con el cerebro completo. Mientras tanto, todo lo que me escribás y los links que pegués quedan guardados"+(vidLinks.length?" — los links ya están en la cola de la Vigía.":"."));
+    return;
+  }
+  IA_BUSY = true; renderIAChat();
+  document.getElementById("ia-send").disabled = true;
+  try{
+    const res = await fetch(IA_ENDPOINT,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+SUPABASE_ANON_KEY,"apikey":SUPABASE_ANON_KEY},
+      body: JSON.stringify({
+        mensaje: msg,
+        historial: IA_MSGS.filter(m=>m.role!=="sys").slice(-24).map(m=>({role:m.role==="ia"?"assistant":"user", content:m.text})),
+        contexto: iaContexto()
+      })
+    });
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const d = await res.json();
+    IA_BUSY = false;
+    const visible = (d.respuesta||d.text||"(sin respuesta)").replace(/<memoria>[\s\S]*?<\/memoria>/g,"").trim();
+    await pushIAMsg("ia", visible||"(sin respuesta)");
+    // La IA puede proponer aprendizajes con <memoria>…</memoria> (se guardan invisibles)
+    const mems = (d.respuesta||"").match(/<memoria>([\s\S]*?)<\/memoria>/g)||[];
+    for(const mm of mems){
+      await addItem("ia_memoria",{texto:mm.replace(/<\/?memoria>/g,"").trim(), fecha:iso(), origen:"ia"});
+    }
+    if(mems.length) toast("🧠 La IA guardó "+mems.length+" aprendizaje(s)");
+  }catch(e){
+    IA_BUSY = false;
+    await pushIAMsg("ia","⚠️ No pude conectar con el backend ("+e.message+"). Revisá que la función ia-content-chat esté desplegada y la ANTHROPIC_API_KEY configurada.");
+  }
+  document.getElementById("ia-send").disabled = false;
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot(){
+  const hoy = new Date();
+  document.getElementById("today-lbl").textContent =
+    hoy.toLocaleDateString("es-CR",{weekday:"long",day:"numeric",month:"long"});
+  if(sb){
+    document.getElementById("db-status").innerHTML = '<span class="dot on"></span>Nube · Supabase';
+    await loadCloud();
+    if(!ITEMS.length && !CONFIG.sembrado){
+      // primera vez en la nube: subir la semilla
+      for(const it of SEED_ITEMS){
+        const {error} = await sb.from("os_plantilla_items").insert({id:it.id, tipo:it.tipo, data:it.data});
+        if(!error) ITEMS.push(JSON.parse(JSON.stringify(it)));
+      }
+      CONFIG.sembrado = true; await saveConfig();
+    }
+    subscribeCloud();
+  } else {
+    const hubo = await loadServidor();
+    if(!hubo) loadLocal();
+    marcaEstado(SERVIDOR_OK ? "Guardado" : "Solo en este navegador", SERVIDOR_OK);
+    if(!ITEMS.length && !CONFIG.sembrado){
+      ITEMS = JSON.parse(JSON.stringify(SEED_ITEMS)); CONFIG.sembrado = true; saveLocal();
+      if(SERVIDOR_OK) await guardarServidor();
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
