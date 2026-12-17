@@ -229,8 +229,8 @@ const DEPLOY = "https://vercel.com/new/clone?repository-url=" + encodeURICompone
 const PROMPT = `Quiero instalar mi tablero de operaciones. Hazlo tú en Chrome, paso a paso, y antes de cada paso dime en una línea qué vas a hacer. Las contraseñas las escribo yo: cuando haga falta una, para y avísame.
 
 1. Supabase: entra a supabase.com (si no tengo cuenta, ayúdame a crearla con mi Google). Crea un proyecto nuevo llamado "tablero" en la región más cercana. La contraseña de la base la pongo yo.
-2. Cuando el proyecto esté listo, abre SQL Editor → New query, pega TODO el contenido de este archivo y dale Run:
-${location.origin}/supabase.sql
+2. Cuando el proyecto esté listo, abre SQL Editor → New query, abre esta página, copia TODO el SQL con el botón, pégalo y dale Run:
+${location.origin}/sql
 Tiene que terminar sin errores.
 3. Authentication → Users → Add user → Create new user: mi correo, la contraseña la escribo yo, y marca "Auto Confirm User".
 4. Project Settings → API: copia el "Project URL" y la clave "anon" o "publishable" (NUNCA la service_role ni la secret).
@@ -245,6 +245,7 @@ const ps = [...document.querySelectorAll(".pant")], pu = document.getElementById
 pu.innerHTML = ps.map(()=>"<i></i>").join("");
 const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ const i = ps.indexOf(e.target); [...pu.children].forEach((d,k)=>d.classList.toggle("on",k===i)); } }), {root:document.getElementById("rollo"), threshold:.6});
 ps.forEach(p => io.observe(p));
+const pn = Number(new URLSearchParams(location.search).get("p")); if(pn) document.getElementById("rollo").scrollTop = ps[pn-1].offsetTop;
 </script>
 </body>
 </html>

@@ -57,7 +57,7 @@ textarea.in{resize:vertical;min-height:90px;line-height:1.45}
 .est .m{margin-top:10px;font-size:12.5px;color:var(--green);font-weight:600}
 .tasas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .tasa{background:var(--card);border-radius:16px;padding:16px}
-.tasa b{font-size:26px;letter-spacing:-.03em;display:block}.tasa span{color:var(--label2);font-size:13px}
+.tasa b{font-size:18px;letter-spacing:-.02em;display:block;margin:2px 0}.tasa span{color:var(--label2);font-size:13px}
 .tasa small{display:block;margin-top:6px;color:var(--label3);font-size:12.5px;line-height:1.4}
 /* roadmap */
 .piso{margin-bottom:26px}.piso h2{font-size:18px;margin-bottom:4px}.piso>p{margin:0 0 12px;color:var(--label2);font-size:13.5px}
@@ -148,7 +148,7 @@ let ITEMS = [], CONF = {};
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + Math.random().toString(16).slice(2);
-const hoy = () => new Date().toISOString().slice(0, 10);
+const hoy = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 function toast(t){ const e=$("#toast"); e.textContent=t; e.style.display="block"; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display="none",2200); }
 
 /* ---------- el roadmap de cada clienta: 3 pisos, solo orgánico ---------- */
@@ -555,7 +555,14 @@ async function entrar(){
   await arrancar();
 }
 async function salir(){ await sb.auth.signOut(); vLogin(); }
-async function arrancar(){ await cargar(); pintar(); }
+async function arrancar(){ await cargar(); pintar();
+  // ?abrir=ficha · ?abrir=plantilla:oferta · ?abrir=paso:3 (para enlazar directo a algo)
+  const ab = new URLSearchParams(location.search).get("abrir") || "";
+  if(ab==="ficha"){ const c = de("cliente")[0]; if(c) verCliente(c.id); }
+  else if(ab.startsWith("plantilla:")) verPlantilla(ab.slice(10));
+  else if(ab.startsWith("paso:")) verPaso(Number(ab.slice(5)));
+  else if(ab==="skill"){ const d = document.querySelector("details.acord"); if(d) d.open = true; }
+}
 (async () => {
   if(sb){ const s = await sb.auth.getSession(); if(!s.data.session) return vLogin(); }
   await arrancar();

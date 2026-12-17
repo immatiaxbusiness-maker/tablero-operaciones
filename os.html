@@ -385,7 +385,7 @@ textarea{width:100%;resize:vertical;min-height:74px;line-height:1.5}
 <div class="toast" id="toast"></div>
 
 <!-- ================= IA DE CONTENIDO ================= -->
-<button id="ia-fab" onclick="toggleIA()" title="IA de Contenido">🧠</button>
+<button id="ia-fab" onclick="toggleIA()" title="IA de Contenido" style="display:none">🧠</button>
 <div id="ia-panel">
   <div class="ia-h">
     <div class="logo">🧠</div>
@@ -747,7 +747,7 @@ function renderDash(el){
   <div class="kpi-grid">
     <div class="kpi a-red"><div class="lbl"><span class="icobub" style="background:var(--rojo-suave)">🗂</span>Posts ${weekLbl.toLowerCase()}</div><div class="val">${cortoW.length}</div><div class="sub">${publicados} publicados en total</div></div>
     <div class="kpi a-blue"><div class="lbl"><span class="icobub" style="background:var(--azul)">📲</span>Historias ${weekLbl.toLowerCase()}</div><div class="val">${histW.length}</div><div class="sub">${hist.length} planificadas en total</div></div>
-    <div class="kpi a-purple"><div class="lbl"><span class="icobub" style="background:var(--morado-c)">▶️</span>YouTube ${weekLbl.toLowerCase()}</div><div class="val">${ytW.length}</div><div class="sub">${yt.length} planificados en total</div></div>
+    <div class="kpi a-purple" style="display:none"><div class="lbl"><span class="icobub" style="background:var(--morado-c)">▶️</span>YouTube ${weekLbl.toLowerCase()}</div><div class="val">${ytW.length}</div><div class="sub">${yt.length} planificados en total</div></div>
     <div class="kpi a-yellow"><div class="lbl"><span class="icobub" style="background:var(--amarillo)">💡</span>Ideas sin usar</div><div class="val">${ideasNo}</div><div class="sub">${hooks.length} hooks disponibles</div></div>
     <div class="kpi a-green"><div class="lbl"><span class="icobub" style="background:var(--verde)">🧭</span>Ángulos en matriz</div><div class="val">${matriz.length}</div><div class="sub">${matriz.filter(m=>m.data.relevancia==="MUY ALTA").length} de relevancia muy alta</div></div>
     <div class="kpi a-purple"><div class="lbl"><span class="icobub" style="background:var(--morado-c)">🔭</span>Videos espiados</div><div class="val">${analisis.length}</div><div class="sub">${cuentas.length} cuentas · ${byTipo("vigia_pendiente").length} links en cola</div></div>
